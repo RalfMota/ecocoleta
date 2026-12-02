@@ -1,5 +1,8 @@
 name: CD
 
+# Desativado por padrão: só roda quando a variável de repositório CD_ENABLED
+# vale "true" (Settings > Secrets and variables > Actions > Variables), depois
+# que os secrets do Docker Hub e os ambientes estiverem configurados.
 on:
   push:
     branches: [main]
@@ -14,6 +17,7 @@ env:
 jobs:
   build-e-publica-imagem:
     name: Build da imagem (artefato único promovido entre ambientes)
+    if: ${{ vars.CD_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
