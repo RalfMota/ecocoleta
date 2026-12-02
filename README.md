@@ -75,14 +75,14 @@ Os cálculos do painel (total reciclado, volume por material, ordenação e filt
 **CSS responsivo mobile-first.**
 `css/style.css` define primeiro o layout de uma coluna (celular) e usa `@media (min-width: ...)` para introduzir grid de 2 a 5 colunas e o menu horizontal a partir de 768px.
 
-**Refinamento de layout.**
-Depois da primeira versão, o layout foi revisado com foco em hierarquia visual e estados de interface:
+**Identidade visual.**
+As cores dos materiais seguem o padrão da coleta seletiva brasileira (Resolução CONAMA 275/2001): azul para papel, vermelho para plástico, verde para vidro e amarelo para metal. A interface em si é neutra, para que a cor signifique sempre o material, no site inteiro (lixeiras, seleção no formulário, gráfico e histórico). A tipografia usa uma única família, Archivo (licença OFL, hospedada em `assets/fonts/`), variando a largura da fonte: títulos condensados e pesados, texto corrido em largura normal.
 
-- seção "Como a coleta acontece" como lista numerada, já que a numeração é uma sequência real (cadastro, agendamento, coleta);
-- faixa de impacto em verde-mata, com o total reciclado embutido numa frase;
-- todo campo e botão com estados completos (hover, foco, desabilitado e carregando, como "Entrando..." e "Agendando...");
-- ícones desenhados à mão e seletor de material em chips clicáveis com ícone;
-- cor de seleção de texto e anel de foco na paleta do projeto.
+**Responsividade e movimento.**
+No celular a navegação fica em uma barra inferior, ao alcance do polegar; no computador volta para o topo. A tabela do histórico vira uma lista de blocos em telas estreitas e todos os alvos de toque têm pelo menos 44px. As animações têm função: a entrada das lixeiras acontece uma vez, a tampa abre ao passar o mouse ou focar, o resumo do agendamento se atualiza enquanto o formulário é preenchido e o gráfico cresce quando entra na tela. Quem prefere movimento reduzido (`prefers-reduced-motion`) não vê animações.
+
+**Dados de demonstração.**
+O painel soma 278 kg de dados de exemplo (definidos em `js/app.js`) às coletas agendadas no navegador. A interface informa isso na própria tela.
 
 ## Estrutura de pastas
 
@@ -91,6 +91,10 @@ ecocoleta/
 ├── index.html              # marcação semântica e views da aplicação
 ├── css/
 │   └── style.css           # tokens de design + CSS responsivo mobile-first
+├── assets/
+│   ├── fonts/              # Archivo (variável) e sua licença
+│   ├── favicon.svg
+│   └── og-image.png        # imagem de pré-visualização ao compartilhar o link
 ├── js/
 │   ├── app.js              # estado, persistência e interface (Vue 3)
 │   └── logica.js           # funções puras de cálculo, usadas pelo app e pelos testes
