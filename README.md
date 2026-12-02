@@ -2,112 +2,125 @@
 
 Plataforma web para gestão de coleta seletiva e inclusão socioambiental em Campo Grande - MS.
 
+**Demonstração online:** https://ralfmota.github.io/ecocoleta/
 
-## Sobre a entrega (frontend)
+**Projeto de Extensão:** Programa de Extensão UFMS Digital (95DX7.200525)
+**Disciplina:** Projeto Integrador de Tecnologia da Informação
+**Autor:** Ralf Diego de Oliveira Mota
 
+## Conceito
 
-| Requisito | Descrição | Onde está |
-|---|---|---|
-| RF01 | Cadastro/login com perfis distintos (Morador e Catador) | tela "Entrar ou criar conta" |
-| RF02 | Agendamento de recolhimento (data, horário, endereço, material) | tela "Agendar coleta" |
-| RF03 | Painel com volume total reciclado e histórico de coletas | tela "Painel" |
-| RNF01 | Interface 100% responsiva (mobile-first) | `css/style.css`, breakpoints em 640px/768px/960px |
-| RNF02 | Tempo de resposta abaixo de 2s | aplicação 100% client-side, sem chamadas de rede bloqueantes |
+A coleta seletiva depende de duas pontas que hoje se encontram com dificuldade: moradores que querem separar e destinar bem o lixo reciclável, e catadores e cooperativas que dependem desse material para gerar renda. A EcoColeta Solidária é o canal que organiza esse encontro:
+
+- o **morador** cria uma conta, agenda o recolhimento (data, horário, endereço, material e quantidade) e acompanha o resultado;
+- o **catador** se cadastra com perfil próprio, informando a cooperativa ou associação a que pertence;
+- um **painel de impacto** mostra, em quilos, quanto já foi reciclado e por tipo de material.
+
+O projeto é o fio condutor das atividades do curso: a cada etapa, uma nova camada técnica foi acrescentada à mesma aplicação.
+
+| Etapa           | Entrega                                                                 |
+| --------------- | ----------------------------------------------------------------------- |
+| Requisitos      | Análise do problema e levantamento de requisitos                        |
+| Front-end       | SPA em HTML5, CSS3 e Vue.js                                             |
+| Plano de testes | Estratégia, casos de teste e critérios de qualidade                     |
+| Banco de dados  | Modelagem em PostgreSQL e controle de versão                            |
+| Testes e CI/CD  | Testes automatizados, integração contínua e entrega contínua com Docker |
+
+## Estado atual do projeto
+
+O que existe de fato neste repositório:
+
+- um **front-end 100% client-side** (Vue.js via CDN), com persistência em `localStorage`;
+- um **modelo de dados PostgreSQL** modelado e versionado em `database/`, validado por testes de integração, mas **ainda não conectado ao front-end**;
+- **testes automatizados e pipeline de CI/CD** (seção de CI/CD).
+
+**A API em Node.js prevista no Plano de CI/CD ainda não foi implementada.** Quando existir, ela fará a ponte entre o front-end e o PostgreSQL, substituindo o `localStorage`, e os workflows em `.github/workflows/` são o lugar natural para acrescentar os jobs de build, teste e deploy dela.
+
+## Requisitos implementados (front-end)
+
+| Requisito | Descrição                                                       | Onde está                                                    |
+| --------- | --------------------------------------------------------------- | ------------------------------------------------------------ |
+| RF01      | Cadastro/login com perfis distintos (Morador e Catador)         | tela "Entrar ou criar conta"                                 |
+| RF02      | Agendamento de recolhimento (data, horário, endereço, material) | tela "Agendar coleta"                                        |
+| RF03      | Painel com volume total reciclado e histórico de coletas        | tela "Painel"                                                |
+| RNF01     | Interface 100% responsiva (mobile-first)                        | `css/style.css`, breakpoints em 640px/768px/960px            |
+| RNF02     | Tempo de resposta abaixo de 2s                                  | aplicação 100% client-side, sem chamadas de rede bloqueantes |
 
 ## Como executar localmente
 
-Não há build nem dependências para instalar: é um site estático.
+O site é estático, mas o JavaScript usa módulos ES (`<script type="module">`), que **o navegador não carrega ao abrir `index.html` direto do disco** (`file://`). É preciso servir a pasta por HTTP:
 
-1. Baixe ou clone o repositório.
-2. Abra `index.html` diretamente no navegador, ou, para evitar restrições de
-   módulos locais, sirva a pasta com um servidor simples:
-   ```bash
-   npx serve .
-    ou
-   python3 -m http.server 8080
-   ```
-3. Acesse http://localhost:8080.
+```bash
+npx serve .
+# ou
+python3 -m http.server 8080
+```
 
-## Decisões técnicas (frontend)
+Depois, acesse `http://localhost:8080` (ou a porta indicada pelo `serve`). Não há etapa de build. As dependências do `npm install` são só de desenvolvimento (testes e qualidade de código).
 
-Framework escolhido — Vue.js 3 via CDN.
-Optou-se por Vue.js pois a API de Options do Vue permite
-montar uma aplicação reativa em um único arquivo `app.js`, sem etapa de build.
+## Decisões técnicas
 
-Persistência — localStorage no protótipo, PostgreSQL
-O frontend ainda lê e grava em `localStorage` para manter o protótipo 100%
-client-side e fácil de demonstrar; o modelo relacional completo já está
-especificado em `database/` (ver seção abaixo) e é o próximo passo de
-integração via API.
+**Framework escolhido — Vue.js 3 via CDN.**
+O relatório de requisitos previa React ou Vue.js no front-end. Optou-se por Vue.js porque a API de Options do Vue permite montar uma aplicação reativa com poucos arquivos, sem etapa de build.
 
-Estrutura HTML semântica e acessível.
-`header`, `nav`, `main`, `section`, `footer` e `table` são usados pelo papel
-que exercem. Todo campo de formulário tem `label` associado, o seletor de
-material usa `role="radiogroup"`/`role="radio"` para leitores de tela, e o
-foco de teclado tem contorno visível (`:focus-visible`).
+**Persistência — `localStorage` no protótipo, PostgreSQL como próximo passo.**
+O front-end lê e grava em `localStorage` para manter o protótipo 100% client-side e fácil de demonstrar. O modelo relacional completo já está especificado em `database/` e é o alvo da integração via API.
 
-CSS responsivo mobile-first.
-`css/style.css` define primeiro o layout de uma coluna (celular) e usa
-`@media (min-width: ...)` para introduzir grid de 2–5 colunas e o menu
-horizontal a partir de 768px.
+**Lógica separada da interface (`js/logica.js`).**
+Os cálculos do painel (total reciclado, volume por material, ordenação e filtros) ficam em funções puras, importadas por `js/app.js`. Isso permite testá-las isoladamente sem abrir o navegador.
 
-Refinamento de layout (design).
+**HTML semântico e acessível.**
+`header`, `nav`, `main`, `section`, `footer` e `table` são usados pelo papel que exercem. Todo campo de formulário tem `label` associado, o seletor de material usa `role="radiogroup"`/`role="radio"` para leitores de tela, e o foco de teclado tem contorno visível (`:focus-visible`).
 
-- Removido o "eyebrow" decorativo acima do título da home.
-- Seção "Como a coleta acontece" como lista numerada em prosa (a numeração é
-  uma sequência real — cadastro → agendamento → coleta), com um selo circular
-  de ícone por etapa, não cards idênticos com borda e sombra.
-- Faixa de impacto em verde-mata cheio de tela, com o total reciclado embutido
-  numa frase, em vez de um card de métrica isolado.
-- Nas telas de tarefa (Conta, Agendamento, Painel) — modo "Operate" no
-  vocabulário do skill — título com tamanho fixo em vez de fluido, escala
-  tipográfica mais apertada, e sobretudo: todo campo e botão ganhou estados
-  completos (hover, foco, desabilitado, carregando via "Entrando..." /
-  "Agendando..."), não só o estado padrão.
-- Ilustração decorativa (blob orgânico em SVG) atrás do card de materiais no
-  hero, ícones desenhados à mão (não um pacote genérico) nos três passos do
-  processo, nos cards do painel e no seletor de material — que virou um
-  grupo de chips clicáveis com ícone, em vez de um `<select>` simples — com
-  estados de hover/seleção e leve elevação ao passar o mouse.
-- Cor de seleção de texto (`::selection`) e anel de foco usam a paleta do
-  projeto em vez do padrão do navegador.
+**CSS responsivo mobile-first.**
+`css/style.css` define primeiro o layout de uma coluna (celular) e usa `@media (min-width: ...)` para introduzir grid de 2 a 5 colunas e o menu horizontal a partir de 768px.
 
-Estrutura de pastas
+**Refinamento de layout.**
+Depois da primeira versão, o layout foi revisado com foco em hierarquia visual e estados de interface:
+
+- seção "Como a coleta acontece" como lista numerada, já que a numeração é uma sequência real (cadastro, agendamento, coleta);
+- faixa de impacto em verde-mata, com o total reciclado embutido numa frase;
+- todo campo e botão com estados completos (hover, foco, desabilitado e carregando, como "Entrando..." e "Agendando...");
+- ícones desenhados à mão e seletor de material em chips clicáveis com ícone;
+- cor de seleção de texto e anel de foco na paleta do projeto.
+
+## Estrutura de pastas
 
 ```
 ecocoleta/
-├── index.html         # marcação semântica e views da aplicação
+├── index.html              # marcação semântica e views da aplicação
 ├── css/
-│   └── style.css      # tokens de design + CSS responsivo mobile-first
+│   └── style.css           # tokens de design + CSS responsivo mobile-first
 ├── js/
-│   └── app.js          # estado, persistência e lógica da aplicação (Vue 3)
-├── database/            # Módulo 3 — modelagem e manipulação de dados
-│   ├── schema.sql        # CREATE TABLE, chaves e restrições (DDL)
-│   ├── seed.sql           # dados de exemplo para testar o esquema
+│   ├── app.js              # estado, persistência e interface (Vue 3)
+│   └── logica.js           # funções puras de cálculo, usadas pelo app e pelos testes
+├── database/               # modelagem e manipulação de dados
+│   ├── schema.sql          # CREATE TABLE, chaves e restrições (DDL)
+│   ├── seed.sql            # dados de exemplo para testar o esquema
 │   ├── consultas.sql       # INSERT/UPDATE/DELETE/SELECT de manipulação
-│   └── er-diagram.png       # diagrama entidade-relacionamento
+│   ├── reset.sql           # limpa e zera os IDs, útil antes de rodar seed.sql de novo
+│   └── er-diagram.png      # diagrama entidade-relacionamento
+├── tests/                  # testes automatizados (Vitest)
+│   ├── logica.test.js      # testes unitários
+│   └── db.integration.test.js  # testes de integração contra PostgreSQL
+├── .github/workflows/      # pipelines de CI e CD (GitHub Actions)
+├── Dockerfile              # imagem Nginx que serve o site estático
+├── package.json            # scripts de teste/lint e dependências de desenvolvimento
 └── README.md
 ```
 
-Módulo 3 — Banco de dados e controle de versão
+## Banco de dados e controle de versão
 
 ### Modelo de dados
 
-O protótipo guardava usuário, agendamento e material como objetos
-soltos no `localStorage`. Isso foi normalizado em quatro entidades
-relacionais (ver `database/er-diagram.png` e `database/schema.sql`):
+O protótipo do front-end guardava usuário, agendamento e material como objetos soltos no `localStorage`. A modelagem normaliza isso em quatro entidades relacionais (ver `database/er-diagram.png` e `database/schema.sql`):
 
-- usuarios — moradores e catadores na mesma tabela, diferenciados pela
-  coluna `perfil` (ENUM). Só catadores têm `cooperativa_id` preenchido — regra
-  garantida por uma `CHECK constraint`.
-- cooperativas — entidade de apoio para os catadores.
-- materiais— tabela de apoio (lookup) para o tipo de material, em vez de
-  texto livre repetido em cada agendamento.
-- agendamentos — entidade principal, com chaves estrangeiras para
-  `usuarios` e `materiais`, `status` controlado por ENUM e `CHECK` para
-  impedir quantidade zero/negativa e data retroativa.
+- **usuarios** — moradores e catadores na mesma tabela, diferenciados pela coluna `perfil` (ENUM). Só catadores têm `cooperativa_id` preenchido, regra garantida por uma `CHECK constraint`.
+- **cooperativas** — entidade de apoio para os catadores.
+- **materiais** — tabela de apoio (lookup) para o tipo de material, em vez de texto livre repetido em cada agendamento.
+- **agendamentos** — entidade principal, com chaves estrangeiras para `usuarios` e `materiais`, `status` controlado por ENUM e `CHECK` para impedir quantidade zero ou negativa. A data de coleta não pode ser retroativa enquanto o status for `agendado`; coletas já realizadas podem ter data passada.
 
-Banco de dados alvo: PostgreSQL
+Banco de dados alvo: **PostgreSQL**, conforme definido no relatório de requisitos.
 
 ### Como rodar o esquema
 
@@ -118,15 +131,59 @@ psql -d ecocoleta -f database/seed.sql
 psql -d ecocoleta -f database/consultas.sql
 ```
 
+Para repopular do zero depois de testar `consultas.sql` (ou depois de qualquer inserção que tenha falhado no meio), rode `database/reset.sql` antes de rodar `seed.sql` de novo. Ele zera também os contadores de ID (`SERIAL`), evitando erros de chave estrangeira por IDs fora de ordem.
+
 ### Controle de versão
 
-Este repositório possui branch de funcionalidade (`feature/database-model`) integrada à `main` por
-merge — reproduzindo o fluxo (branches, commits com
-mensagens explicativas, merge). Rode `git log --oneline --graph --all` depois
-de clonar para ver o histórico completo.
+O código é versionado com Git e hospedado no GitHub. O fluxo adotado é: uma branch por funcionalidade (`feature/...`), commits com mensagens descritivas no padrão _conventional commits_ e integração à `main` por Pull Request ou merge. Rode `git log --oneline --graph --all` para ver o histórico completo.
 
+## Testes e integração/entrega contínuas (CI/CD)
 
+### Como rodar os testes localmente
 
+```bash
+npm install
+npm run lint          # ESLint
+npm run format        # Prettier (--check)
+npm test              # testes unitários (Vitest) — js/logica.js
+```
 
+O teste de integração com o banco precisa de um PostgreSQL acessível. Localmente:
 
+```bash
+createdb ecocoleta_test
+psql -d ecocoleta_test -f database/schema.sql
+export DATABASE_URL=postgres://SEU_USUARIO@localhost:5432/ecocoleta_test
+npm run test:db
+```
 
+Sem `DATABASE_URL` definida, `npm run test:db` pula os testes (não quebra a execução).
+
+### O que o pipeline de CI (`.github/workflows/ci.yml`) faz a cada push/PR
+
+| Job                       | O que valida                                                                                                                                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint-e-testes-unitarios` | ESLint, Prettier e os 12 testes unitários de `js/logica.js`                                                                                                                                                    |
+| `teste-integracao-banco`  | Sobe um PostgreSQL real (service container), aplica `schema.sql` e roda os 5 testes de integração contra as constraints reais (`chk_data_nao_passada`, `chk_cooperativa_somente_catador`, `quantidade_kg > 0`) |
+| `varredura-de-segredos`   | Gitleaks — detecta credenciais commitadas por engano                                                                                                                                                           |
+| `analise-estatica-codeql` | CodeQL (gratuito em repositório público) — vulnerabilidades de JavaScript                                                                                                                                      |
+
+### O que o pipeline de CD (`.github/workflows/cd.yml`) faz a cada push em `main`
+
+1. Builda **uma única imagem Docker** do site (`Dockerfile`, Nginx servindo os arquivos estáticos) e publica no Docker Hub.
+2. "Deploya" essa mesma imagem no ambiente **staging**, com health check HTTP pós-deploy.
+3. Só então libera o job de **production**, que fica bloqueado aguardando aprovação manual (GitHub Environment com _required reviewers_) e também roda health check e rollback automático em caso de falha.
+
+**O CD está desativado por padrão.** Ele só roda quando a variável de repositório `CD_ENABLED` vale `true`, para não falhar a cada push enquanto os secrets do Docker Hub não existem. Os passos de deploy em si estão marcados como `TODO`, porque dependem de onde o site será hospedado de fato (por exemplo, um VPS via SSH, Render ou Fly.io).
+
+A demonstração online não passa por esse pipeline: ela é publicada diretamente pelo **GitHub Pages**, a partir da branch `main`.
+
+### Configuração necessária no GitHub (fazer uma vez, manualmente)
+
+1. **Settings → Secrets and variables → Actions → Secrets**: `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` (um access token do Docker Hub, não a senha).
+2. **Settings → Secrets and variables → Actions → Variables**: `STAGING_URL`, `PRODUCTION_URL` (URLs reais, assim que a hospedagem existir) e, por último, `CD_ENABLED` = `true` para ligar o CD.
+3. **Settings → Environments**: criar `staging` e `production`; em `production`, marcar **Required reviewers** com você (ou outro mantenedor), que implementa o "gate" de aprovação manual descrito no plano.
+4. **Settings → Branches → Branch protection rules** para `main`: marcar "Require status checks to pass before merging" e selecionar os 4 checks do `ci.yml`.
+5. **Settings → Code security**: habilitar "Dependabot alerts", a forma gratuita e nativa do GitHub de cobrir a auditoria de dependências do plano.
+6. **(Opcional) SonarCloud**: criar conta gratuita em sonarcloud.io para o repositório público, gerar um token e adicioná-lo como secret `SONAR_TOKEN`; depois descomentar o job `analise-sonarcloud` em `ci.yml`.
+7. **(Opcional) CodeRabbit AI**: instalar o GitHub App em [coderabbit.ai](https://coderabbit.ai) (gratuito para repositórios públicos); ele comenta direto nos Pull Requests, sem workflow próprio.
