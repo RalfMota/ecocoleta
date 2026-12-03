@@ -207,7 +207,7 @@ components:
 
 **Creative North Star: "O Pedido à Vista"**
 
-O EcoColeta segue o padrão dos apps ecológicos (escolha do autor, com Cataki e Too Good To Go como régua de acabamento): fundo claro, superfícies brancas, um verde-floresta que é ao mesmo tempo marca e ação. O que dá identidade não é enfeite, é o pedido de coleta. Material, quilos, bairro, horário e situação aparecem sempre no mesmo cartão, do exemplo na página inicial à tela do catador, para que quem usa pouco o celular reconheça a mesma coisa em todo lugar.
+O EcoColeta segue o padrão dos apps ecológicos (escolha do autor, com Cataki e Too Good To Go como régua de acabamento): fundo claro, superfícies brancas, um verde-floresta que é ao mesmo tempo marca e ação. O que dá identidade não é enfeite, é o pedido de coleta. Material, quilos, bairro, horário e situação aparecem sempre no mesmo cartão, da simulação em Como funciona à tela do catador, para que quem usa pouco o celular reconheça a mesma coisa em todo lugar.
 
 A densidade é baixa e a leitura vem antes de tudo: fonte feita para legibilidade, texto grande, alvos de 52 px, situação sempre escrita. A cor quase só trabalha: verde para agir, cores da coleta seletiva para identificar material, uma pílula colorida para a situação.
 
@@ -294,7 +294,6 @@ Profundidade leve em duas camadas, sempre neutra.
 ### Shadow Vocabulary
 
 - **Cartão** (`box-shadow: 0 1px 2px rgba(19,33,28,.06), 0 8px 24px -12px rgba(19,33,28,.18)`): todo cartão, material e lista compacta.
-- **Cartão sobre o verde** (`box-shadow: 0 2px 4px rgba(19,33,28,.06), 0 18px 40px -18px rgba(0,0,0,.45)`): só o cartão de exemplo que avança sobre a borda do hero.
 
 ### Named Rules
 
@@ -349,9 +348,13 @@ Cantos suaves e consistentes: 12 px em campos, chips e mensagens; 16 px em cart�
 
 Dois caminhos com o mesmo peso no bloco verde: uma pergunta curta em branco translúcido sobre cada botão claro ("Separou reciclável em casa?" → **Agendar coleta**; "É catador ou cooperativa?" → **Entrar como catador**, ou **Ver coletas pedidas** para o catador conectado). Empilhados no celular, lado a lado a partir de 560 px. O verbo diz para onde o botão leva.
 
-### Exemplo de pedido (Início)
+### Foto da abertura
 
-Versão compacta do cartão de pedido (o cartão real usa a mesma ordem: bairro com pino em negrito, data curta "sex., 10/05 às 09:30" com relógio), rotulada "Exemplo de pedido, como o catador vê": selo do material e quilos à esquerda, bairro e horário com ícones à direita, sem botão. "Aceitar coleta" fica reservado à lista real do catador.
+Foto de mãos separando recicláveis (opção 1, cottonbro studio via Pexels; atribuição em `assets/images/CREDITOS.md`), em área própria ao lado do texto no computador (3:2) e abaixo da identificação do protótipo e dos dois caminhos no celular. O texto nunca fica sobre a foto: o verde segura o título e os botões. `<img>` com `srcset` 480/768/1200 em WebP, `width`/`height` e `aspect-ratio` reservando o espaço, `fetchpriority="high"` por ser o maior elemento da primeira tela.
+
+### Simulação em Como funciona
+
+O antigo cartão de exemplo do hero virou "Exemplo de coleta": o cartão de pedido real (Plástico, 18 kg estimados, Amambaí, sábado às 09h30) avança por Agendada → Aceita → Concluída (17 kg registrados) num único botão ("Ver simulação" → "Próxima etapa" → "Recomeçar"), para o foco do teclado não se perder. Uma trilha de três chips mostra o progresso e uma frase curta diz quem agiu, anunciada em região `aria-live`. Troca de 200 ms (opacidade e 4 px) só quando a pessoa aciona; com movimento reduzido é imediata. O estado vive só na tela: nada vai para o armazenamento nem para o painel.
 
 ### Cartão de pedido (signature)
 
@@ -391,7 +394,7 @@ Sem caixas: cada lista tem um título verde sobre um filete de 2 px na cor de a�
 - **Do** mostrar todo pedido de coleta no cartão de pedido, com os mesmos campos na mesma ordem.
 - **Do** escrever a situação em texto dentro da pílula; a cor só reforça.
 - **Do** manter alvos de toque de 52 px nos controles principais e no mínimo 44 px em qualquer elemento interativo.
-- **Do** rotular dados de demonstração onde aparecerem ("Exemplo de pedido", "Inclui 278 kg de dados de demonstração").
+- **Do** rotular dados de demonstração onde aparecerem ("Exemplo de coleta", "Inclui 278 kg de dados de demonstração").
 
 ### Don't:
 

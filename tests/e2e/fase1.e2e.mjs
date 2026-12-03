@@ -240,6 +240,28 @@ async function cenarioExtras(browser, largura) {
   await page.waitForTimeout(600);
   const h1 = async () => (await page.locator("h1").innerText()).trim();
 
+  // 0. Simulação de Como funciona: só avança por ação e não toca nos dados.
+  const armazenamentoAntes = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  const botaoSimulacao = page.locator(".simulacao button");
+  await botaoSimulacao.click();
+  assert.match(await page.locator(".simulacao-status").innerText(), /Etapa 1 de 3: Agendada/);
+  await botaoSimulacao.focus();
+  await page.keyboard.press("Enter");
+  assert.match(await page.locator(".simulacao-status").innerText(), /Etapa 2 de 3: Aceita/);
+  await page.keyboard.press("Enter");
+  assert.match(await page.locator(".simulacao-status").innerText(), /Etapa 3 de 3: Concluída/);
+  await page.waitForTimeout(400);
+  assert.match(await page.locator(".simulacao-cartao").innerText(), /17 kg registrados/);
+  assert.equal((await botaoSimulacao.innerText()).trim(), "Recomeçar");
+  assert.equal(
+    await page.evaluate(() => JSON.stringify({ ...localStorage })),
+    armazenamentoAntes,
+    "a simulação não grava nada"
+  );
+  await navegar(page, /Painel/);
+  assert.match(await page.locator("main").innerText(), /278\s*kg/, "o painel não muda com a simulação");
+  await navegar(page, /Início/);
+
   // 1. Cada tela tem endereço e título; recarregar e Voltar funcionam.
   await navegar(page, /Painel/);
   assert.match(page.url(), /#\/painel$/);
