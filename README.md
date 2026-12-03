@@ -8,6 +8,33 @@ Plataforma web para gestão de coleta seletiva e inclusão socioambiental em Cam
 **Disciplina:** Projeto Integrador de Tecnologia da Informação
 **Autor:** Ralf Diego de Oliveira Mota
 
+## Por que este projeto importa
+
+O Brasil reciclou 8,3% dos resíduos sólidos urbanos em 2023 ([Panorama dos Resíduos Sólidos 2024, Abrema](https://www.metropoles.com/brasil/economia-br/reciclagem-no-brasil-ainda-e-baixa-mas-fatores-podem-reverter-cenario)), e quase 90% do material reciclável do país é coletado por catadores ([Ipea, citado pelo O Povo](https://www.opovo.com.br/noticias/brasil/2025/01/16/como-o-brasil-poderia-melhorar-a-destinacao-do-seu-lixo.html)). Ou seja, a reciclagem já depende dessas pessoas, mas o encontro entre quem separa o material em casa e quem vive dele ainda acontece no improviso: o morador não sabe a quem entregar, e o catador roda a cidade sem saber onde há material.
+
+A EcoColeta transforma esse encontro num pedido com dados que os dois lados entendem:
+
+- **Para o morador**, separar deixa de ser em vão: ele agenda dia e horário e acompanha quando alguém aceitou e quando a coleta foi feita.
+- **Para o catador ou cooperativa**, cada pedido diz o material, a quantidade estimada e o bairro antes de sair de casa, o que ajuda a planejar a rota. O endereço completo só aparece depois do aceite, o que protege o morador.
+- **Para quem acompanha o impacto** (cooperativa, escola, prefeitura ou ONG), o peso é o real, registrado na coleta, e não uma estimativa. O painel público soma os quilos por material sem expor nome nem endereço.
+
+A interface foi desenhada para quem mais depende dela: o catador, com o celular na rua e debaixo de sol. Por isso a fonte é de alta legibilidade, os botões são grandes, as cores dos materiais seguem o padrão da coleta seletiva e a acessibilidade é testada automaticamente. Também há proteção contra erros comuns: dá para desfazer um aceite e o app pede confirmação quando o peso foge muito do estimado.
+
+### Explore em 2 minutos
+
+1. Abra a [demonstração](https://ralfmota.github.io/ecocoleta/) e clique em **Explorar como morador**. São dados fictícios, sem cadastro e separados de qualquer conta real. Agende uma coleta.
+2. Na faixa de demonstração, troque para **catador**. Aceite um pedido (o desfazer fica disponível por 10 segundos) e registre o peso.
+3. Abra o **Painel** e veja o total por material.
+4. Teste o modo escuro (botão de lua) e a navegação só pelo teclado.
+
+### O que o projeto demonstra
+
+- **Processo completo, um módulo por vez:** análise do problema e requisitos, protótipo do front-end, plano de testes, modelagem do banco e CI/CD, sempre com branches e Pull Requests.
+- **Front-end:** Vue.js 3, HTML5 semântico, CSS mobile-first, modo claro e escuro e acessibilidade (ARIA, teclado, movimento reduzido).
+- **Testes:** plano com partição de equivalência e valores-limite; 38 testes unitários (Vitest); testes de ponta a ponta (Playwright) no celular e no computador, com zero violações de acessibilidade (axe); 5 testes de integração contra um PostgreSQL real.
+- **Banco de dados:** modelo relacional em PostgreSQL com as regras de negócio garantidas por constraints (quantidade maior que zero, data de coleta não retroativa, cooperativa só para catadores).
+- **Automação:** GitHub Actions com ESLint, Prettier, testes, varredura de segredos (Gitleaks) e análise de segurança (CodeQL); site empacotado em imagem Docker, com promoção para homologação e produção após aprovação manual (detalhes na seção de CI/CD).
+
 ## Conceito
 
 A coleta seletiva depende de duas pontas que hoje se encontram com dificuldade: moradores que querem separar e destinar bem o lixo reciclável, e catadores e cooperativas que dependem desse material para gerar renda. A EcoColeta Solidária é o canal que organiza esse encontro:
