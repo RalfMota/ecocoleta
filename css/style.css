@@ -462,6 +462,15 @@ main:focus {
   }
 }
 
+/* No celular, com um campo de texto em foco o teclado ocupa a tela: a barra
+   inferior sai do caminho para não cobrir o campo nem o botão final. */
+@media (max-width: 759px) {
+  :root:has(input:is([type="text"], [type="email"], [type="number"], [type="date"], [type="time"]):focus)
+    .navegacao {
+    display: none;
+  }
+}
+
 main {
   min-height: 70vh;
   padding-bottom: 3rem;
@@ -541,23 +550,8 @@ main {
 .btn-claro:hover {
   background: var(--hero-botao-hover);
 }
-.btn-claro:focus-visible,
-.link-claro:focus-visible {
+.btn-claro:focus-visible {
   outline-color: #ffffff;
-}
-
-.link-claro {
-  min-height: 44px;
-  padding: 0 0.25rem;
-  font: inherit;
-  font-weight: 700;
-  color: #ffffff;
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  text-decoration-thickness: 1.5px;
-  cursor: pointer;
 }
 
 /* ---------- Início ---------- */
@@ -568,45 +562,113 @@ main {
 }
 .hero-grade {
   display: grid;
-  gap: 2rem;
-  padding-top: clamp(2.25rem, 6vw, 4.5rem);
+  gap: 1.5rem;
+  padding-top: clamp(1.75rem, 6vw, 4.5rem);
 }
 .hero-texto h1 {
-  max-width: 13ch;
-  font-size: clamp(2.3rem, 7vw, 3.75rem);
+  max-width: 15ch;
+  font-size: clamp(2.1rem, 7vw, 3.5rem);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.03em;
 }
-.hero-texto p {
+.hero-texto > p {
   max-width: 34rem;
-  margin-top: 1rem;
-  font-size: 1.2rem;
+  margin-top: 0.85rem;
+  font-size: 1.08rem;
   color: rgba(255, 255, 255, 0.88);
 }
-.hero-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  margin-top: 1.75rem;
+
+/* Os dois caminhos, com o mesmo peso visual */
+.caminhos {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.caminho {
+  display: grid;
+  gap: 0.4rem;
+}
+.caminho p {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+}
+.caminho .btn {
+  width: 100%;
+}
+@media (min-width: 560px) {
+  .caminhos {
+    grid-template-columns: 1fr 1fr;
+    max-width: 34rem;
+    gap: 1rem;
+  }
 }
 
+/* Exemplo compacto: material, peso, bairro e horário numa leitura */
 .hero-exemplo {
   position: relative;
   z-index: 1;
   width: min(100%, 24rem);
-  margin: 0 0 -4.5rem;
+  margin: 0 0 -3rem;
 }
 .hero-exemplo figcaption {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
   font-size: 0.9rem;
   font-weight: 700;
   color: rgba(255, 255, 255, 0.88);
 }
-.hero-exemplo .cartao-coleta {
+.exemplo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
   color: var(--tinta);
+  background: var(--superficie);
+  border-radius: var(--raio);
   box-shadow: var(--sombra-alta);
+}
+.exemplo-principal {
+  display: grid;
+  justify-items: start;
+  gap: 0.3rem;
+}
+.exemplo-peso {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.exemplo-peso span {
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--suave);
+}
+.exemplo-meta {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  color: var(--suave);
+}
+.exemplo-meta li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.exemplo-meta svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 @media (min-width: 900px) {
   .hero-grade {
@@ -614,7 +676,7 @@ main {
     align-items: end;
   }
   .hero-texto {
-    padding-bottom: 5rem;
+    padding-bottom: 4rem;
   }
   .hero-exemplo {
     justify-self: end;
@@ -625,7 +687,7 @@ main {
   margin-top: clamp(3rem, 7vw, 4.5rem);
 }
 .hero + .secao {
-  margin-top: calc(4.5rem + clamp(2.5rem, 6vw, 3.5rem));
+  margin-top: calc(3rem + clamp(2.25rem, 6vw, 3.25rem));
 }
 .secao h2 {
   font-size: clamp(1.55rem, 3.5vw, 2rem);
@@ -693,21 +755,21 @@ main {
   color: var(--suave);
 }
 
+/* Como funciona: duas listas de etapas, sem caixas; só títulos e separadores. */
 .funciona {
   display: grid;
-  gap: 1rem;
+  gap: 2rem;
   margin-top: 1.25rem;
 }
 @media (min-width: 820px) {
   .funciona {
     grid-template-columns: 1fr 1fr;
+    gap: 3rem;
   }
 }
 .funciona-coluna {
-  padding: clamp(1.25rem, 3vw, 1.75rem);
-  background: var(--superficie);
-  border-radius: var(--raio);
-  box-shadow: var(--sombra);
+  padding-top: 1rem;
+  border-top: 2px solid var(--verde);
 }
 .funciona-coluna h3 {
   font-size: 1.2rem;
@@ -716,8 +778,7 @@ main {
 }
 .passos {
   display: grid;
-  gap: 1.1rem;
-  margin: 1.1rem 0 0;
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
   counter-reset: passo;
@@ -726,7 +787,11 @@ main {
   display: grid;
   grid-template-columns: 2.25rem 1fr;
   column-gap: 0.85rem;
+  padding: 0.85rem 0;
   counter-increment: passo;
+}
+.passos li + li {
+  border-top: 1px solid var(--linha);
 }
 .passos li::before {
   content: counter(passo);
@@ -900,6 +965,85 @@ input[aria-invalid="true"] {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+/* Grupos de opções: fieldset + radios nativos. O input cobre o rótulo inteiro
+   (invisível), então o clique e as setas funcionam como num radio comum, e o
+   foco aparece no rótulo. */
+.grupo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.grupo > .campo-legenda {
+  display: block;
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+.chip,
+.segmento label {
+  position: relative;
+}
+.chip input,
+.segmento input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip:has(input:focus-visible),
+.segmento label:has(input:focus-visible) {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
+}
+
+.material-escolhido {
+  padding: 0.75rem 1rem;
+  background: var(--superficie);
+  border: 1.5px solid var(--linha);
+  border-radius: var(--raio-campo);
+}
+.material-escolhido .ponto {
+  margin-right: 0.4rem;
+}
+
+/* Opção marcada: check além da cor (estado nunca só por cor) */
+.marca-check {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chip .chip-check {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0 0 auto;
+  stroke: var(--tinta);
+}
+.alerta-acao {
+  display: grid;
+  gap: 0.85rem;
+  justify-items: start;
+}
+@media (max-width: 559px) {
+  .alerta-acao .btn {
+    width: 100%;
+  }
+}
+.coleta-meta .coleta-bairro-forte {
+  font-weight: 700;
+  color: var(--tinta);
+}
+#erro-material {
+  margin: -0.15rem 0 0.5rem;
+}
+
 .chip {
   display: flex;
   align-items: center;
@@ -942,12 +1086,14 @@ input[aria-invalid="true"] {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.25rem;
-  margin-bottom: 1.5rem;
   padding: 0.3rem;
   background: var(--trilho);
   border-radius: 999px;
 }
-.segmento button {
+.segmento label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 2.9rem;
   font: inherit;
   font-weight: 700;
@@ -960,10 +1106,111 @@ input[aria-invalid="true"] {
     background-color 0.2s,
     color 0.2s;
 }
-.segmento button.ativo {
-  color: var(--verde);
-  background: var(--superficie);
+.segmento label.ativo {
+  color: var(--acao-texto);
+  background: var(--acao);
   box-shadow: var(--sombra);
+}
+
+/* ---------- Botões auxiliares, demonstração e conferências ---------- */
+
+.btn-pequeno {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  font-size: 0.95rem;
+}
+.btn-discreto {
+  color: var(--suave);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.btn-discreto:hover {
+  color: var(--tinta);
+}
+.cartao-coleta > .btn-discreto {
+  justify-self: start;
+  padding-inline: 0;
+}
+
+.faixa-demo {
+  background: var(--aviso-fundo);
+  border-bottom: 1px solid var(--aviso-borda);
+}
+.faixa-demo-interna {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0;
+}
+.faixa-demo p {
+  font-size: 0.95rem;
+}
+.faixa-demo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.faixa-demo-acoes .btn {
+  padding-inline: 0.9rem;
+}
+.faixa-demo-acoes .btn-discreto {
+  padding-inline: 0.25rem;
+}
+.sem-quebra {
+  white-space: nowrap;
+}
+
+.explorar {
+  display: grid;
+  gap: 1rem;
+  margin-top: calc(3rem + clamp(1.75rem, 5vw, 2.5rem));
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--linha);
+}
+.explorar h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.explorar p {
+  margin-top: 0.25rem;
+  color: var(--suave);
+}
+.explorar-acoes {
+  display: grid;
+  gap: 0.6rem;
+}
+@media (min-width: 640px) {
+  .explorar {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .explorar-acoes {
+    grid-template-columns: auto auto;
+  }
+}
+.explorar + .secao {
+  margin-top: clamp(2.25rem, 6vw, 3.25rem);
+}
+
+.retorno-acao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.confirmar-peso {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--aviso-fundo);
+  border: 1px solid var(--aviso-borda);
+  border-radius: var(--raio-campo);
 }
 
 /* ---------- Mensagens ---------- */
