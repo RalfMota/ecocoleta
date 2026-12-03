@@ -44,7 +44,7 @@ O que existe de fato neste repositório:
 | RF02      | Agendamento de recolhimento (data, horário, endereço, material) | tela "Agendar coleta"                                        |
 | RF03      | Painel com volume total reciclado e histórico de coletas        | tela "Painel"                                                |
 | —         | Catador aceita a coleta e registra o peso                       | tela "Coletas pedidas" (perfil catador)                      |
-| RNF01     | Interface 100% responsiva (mobile-first)                        | `css/style.css`, breakpoints em 640px/768px/960px            |
+| RNF01     | Interface 100% responsiva (mobile-first)                        | `css/style.css`, breakpoints em 640px/760px/900px/980px      |
 | RNF02     | Tempo de resposta abaixo de 2s                                  | aplicação 100% client-side, sem chamadas de rede bloqueantes |
 
 ## Como executar localmente
@@ -74,13 +74,13 @@ Os cálculos do painel (total reciclado, volume por material, ordenação e filt
 `header`, `nav`, `main`, `section`, `footer` e `table` são usados pelo papel que exercem. Todo campo de formulário tem `label` associado, o seletor de material usa `role="radiogroup"`/`role="radio"` para leitores de tela, e o foco de teclado tem contorno visível (`:focus-visible`).
 
 **CSS responsivo mobile-first.**
-`css/style.css` define primeiro o layout de uma coluna (celular) e usa `@media (min-width: ...)` para introduzir grid de 2 a 5 colunas e o menu horizontal a partir de 768px.
+`css/style.css` define primeiro o layout de uma coluna (celular) e usa `@media (min-width: ...)` para introduzir grid de 2 a 5 colunas e o menu horizontal a partir de 760px.
 
 **Identidade visual.**
-As cores dos materiais seguem o padrão da coleta seletiva brasileira (Resolução CONAMA 275/2001): azul para papel, vermelho para plástico, verde para vidro e amarelo para metal. A interface em si é neutra, para que a cor signifique sempre o material, no site inteiro (lixeiras, seleção no formulário, gráfico e histórico). A tipografia usa uma única família, Archivo (licença OFL, hospedada em `assets/fonts/`), variando a largura da fonte: títulos condensados e pesados, texto corrido em largura normal.
+Padrão de app ecológico: fundo claro, superfícies brancas e verde-floresta para marca e ação. O logotipo é um pino de localização com uma folha dentro, porque a coleta acontece no endereço de quem separou. O pedido de coleta (material, quilos, bairro, horário e situação) é a unidade visual do produto: aparece igual no exemplo da página inicial, em "Minhas coletas" e na tela do catador. As cores da coleta seletiva (Resolução CONAMA 275/2001) servem só para identificar o material: azul papel, vermelho plástico, verde vidro, amarelo metal e cinza misto. A fonte é a Atkinson Hyperlegible Next (licença OFL, em `assets/fonts/`), desenhada para leitura em condições difíceis, o que ajuda no sol e para quem lê pouco. As decisões de produto ficam em `PRODUCT.md`; as visuais, em `DESIGN.md`.
 
 **Responsividade e movimento.**
-No celular a navegação fica em uma barra inferior, ao alcance do polegar; no computador volta para o topo. A tabela do histórico vira uma lista de blocos em telas estreitas e todos os alvos de toque têm pelo menos 44px. As animações têm função: a entrada das lixeiras acontece uma vez, a tampa abre ao passar o mouse ou focar, o resumo do agendamento se atualiza enquanto o formulário é preenchido e o gráfico cresce quando entra na tela. Quem prefere movimento reduzido (`prefers-reduced-motion`) não vê animações.
+No celular a navegação fica em uma barra inferior, ao alcance do polegar; no computador volta para o topo. A tabela do histórico vira uma lista de blocos em telas estreitas e todos os alvos de toque têm pelo menos 44px. As animações têm função: a tampa da lixeira abre ao passar o mouse, focar ou escolher o material, o resumo do pedido se atualiza enquanto o formulário é preenchido, a coleta recém-aceita ou concluída ganha um destaque breve e o gráfico cresce quando entra na tela. Quem prefere movimento reduzido (`prefers-reduced-motion`) não vê animações.
 
 **Dados de demonstração.**
 O painel soma 278 kg de dados de exemplo (definidos em `js/app.js`) ao peso registrado nas coletas concluídas no navegador. Coletas apenas agendadas ou aceitas aparecem no histórico, mas não entram no total. A interface informa isso na própria tela.
@@ -96,7 +96,7 @@ ecocoleta/
 ├── css/
 │   └── style.css           # tokens de design + CSS responsivo mobile-first
 ├── assets/
-│   ├── fonts/              # Archivo (variável) e sua licença
+│   ├── fonts/              # Atkinson Hyperlegible Next (variável) e sua licença
 │   ├── favicon.svg
 │   └── og-image.png        # imagem de pré-visualização ao compartilhar o link
 ├── js/

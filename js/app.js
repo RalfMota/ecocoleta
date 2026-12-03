@@ -59,13 +59,12 @@ function hojeLocal() {
   return `${d.getFullYear()}-${mes}-${dia}`;
 }
 
-const SEM_MATERIAL = { cor: "#c9d0d3", texto: "#101417" };
+const SEM_MATERIAL = { cor: "#cfdad4", texto: "#13211c" };
 
 const app = createApp({
   data() {
     return {
       view: "home",
-      animarEntrada: true,
 
       usuarios: carregar(CHAVE_USUARIOS, []),
       usuarioAtual: carregar(CHAVE_SESSAO, null),
@@ -101,7 +100,7 @@ const app = createApp({
       tiposMaterial: [
         {
           nome: "Papel e papelão",
-          cor: "#1d4ed8",
+          cor: "#2457d6",
           texto: "#ffffff",
           dica: "Jornais, caixas e revistas",
           icone:
@@ -109,7 +108,7 @@ const app = createApp({
         },
         {
           nome: "Plástico",
-          cor: "#d62828",
+          cor: "#d93434",
           texto: "#ffffff",
           dica: "Garrafas, potes e embalagens",
           icone:
@@ -117,7 +116,7 @@ const app = createApp({
         },
         {
           nome: "Vidro",
-          cor: "#15803d",
+          cor: "#1f9254",
           texto: "#ffffff",
           dica: "Garrafas, potes e frascos",
           icone:
@@ -125,15 +124,15 @@ const app = createApp({
         },
         {
           nome: "Metal",
-          cor: "#ffc400",
-          texto: "#101417",
+          cor: "#f2b705",
+          texto: "#13211c",
           dica: "Latas, tampas e fios",
           icone:
             '<ellipse cx="12" cy="6" rx="6" ry="2.4"></ellipse><path d="M6 6v12c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4V6"></path><path d="M6 12c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4"></path>',
         },
         {
           nome: "Misto",
-          cor: "#5b6670",
+          cor: "#66756e",
           texto: "#ffffff",
           dica: "Vários materiais juntos",
           icone:
@@ -158,6 +157,20 @@ const app = createApp({
 
     ehCatador() {
       return !!this.usuarioAtual && this.usuarioAtual.perfil === "catador";
+    },
+
+    primeiroNome() {
+      return this.usuarioAtual ? this.usuarioAtual.nome.split(" ")[0] : "";
+    },
+
+    rotuloContinuar() {
+      return this.perfilForm === "catador" ? "Continuar como catador(a)" : "Continuar como morador(a)";
+    },
+
+    resumoQuando() {
+      if (!this.formAgenda.data) return "Defina data e horário";
+      const data = formatarDataLogica(this.formAgenda.data);
+      return this.formAgenda.horario ? `${data} às ${this.formAgenda.horario}` : data;
     },
 
     textoContaLogada() {
@@ -210,13 +223,6 @@ const app = createApp({
     },
   },
 
-  mounted() {
-    // A animação de entrada da home roda uma vez; ao voltar para a home, não repete.
-    setTimeout(() => {
-      this.animarEntrada = false;
-    }, 3000);
-  },
-
   methods: {
     irPara(destino) {
       this.view = destino;
@@ -239,6 +245,20 @@ const app = createApp({
     comecarPor(nomeMaterial) {
       this.formAgenda.material = nomeMaterial;
       this.irPara("agendamento");
+    },
+
+    mostrarCartao(idElemento) {
+      nextTick(() => {
+        const alvo = document.getElementById(idElemento);
+        if (!alvo) return;
+        alvo.scrollIntoView({ block: "center", behavior: reduzirMovimento() ? "auto" : "smooth" });
+        alvo.focus({ preventScroll: true });
+      });
+    },
+
+    iconeMaterial(nome) {
+      const m = this.tiposMaterial.find((t) => t.nome === nome);
+      return m ? m.icone : "";
     },
 
     estiloMaterial(nome) {
@@ -368,6 +388,8 @@ const app = createApp({
       }
       this.novoId = atualizado.id;
       this.mensagemColetas = `Coleta aceita. O endereço completo está em Aceitas por você.`;
+      // O cartão muda de grupo: leva a pessoa até ele e já deixa o campo de peso pronto.
+      this.mostrarCartao(`peso-${atualizado.id}`);
     },
 
     registrar(ag) {
@@ -398,6 +420,7 @@ const app = createApp({
       }
       this.novoId = atualizado.id;
       this.mensagemColetas = `Peso registrado: ${atualizado.pesoReal} kg. A coleta foi concluída.`;
+      this.mostrarCartao(`coleta-${atualizado.id}`);
     },
   },
 });

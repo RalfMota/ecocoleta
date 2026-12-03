@@ -3,19 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>EcoColeta Solidária — Agende a coleta do seu reciclável em Campo Grande</title>
+    <title>EcoColeta Solidária: agende a coleta do seu reciclável em Campo Grande</title>
     <meta
       name="description"
-      content="Agende a coleta seletiva na sua casa e valorize quem vive de reciclar. Plataforma web em Campo Grande - MS, projeto de extensão UFMS Digital."
+      content="Agende a coleta do seu reciclável e um catador da sua região busca na sua porta. Plataforma web em Campo Grande (MS), projeto de extensão UFMS Digital."
     />
-    <meta name="theme-color" content="#eef0ef" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="EcoColeta Solidária" />
     <meta
       property="og:description"
-      content="Agende a coleta do seu reciclável. Quem vive de reciclar passa para buscar. Projeto de extensão UFMS Digital, Campo Grande - MS."
+      content="Agende a coleta do seu reciclável e um catador da sua região busca na sua porta. Projeto de extensão UFMS Digital, Campo Grande (MS)."
     />
     <meta property="og:url" content="https://ralfmota.github.io/ecocoleta/" />
     <meta property="og:image" content="https://ralfmota.github.io/ecocoleta/assets/og-image.png" />
@@ -24,9 +25,10 @@
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
     <link
       rel="preload"
-      href="assets/fonts/archivo-latin-wdth-normal.woff2"
+      href="assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -45,8 +47,15 @@
             @click.prevent="irPara('home')"
             aria-label="EcoColeta Solidária, página inicial"
           >
-            <span class="marca-sinal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="marca-nome">EcoColeta<b>Solidária</b></span>
+            <svg class="marca-sinal" viewBox="0 0 32 32" aria-hidden="true">
+              <path
+                class="marca-pino"
+                d="M16 30.5s-10.5-8.9-10.5-17.4a10.5 10.5 0 0 1 21 0c0 8.5-10.5 17.4-10.5 17.4Z"
+              ></path>
+              <path class="marca-folha" d="M11.2 17.6c-.3-5.4 3.4-8.9 9.6-9 .3 6-3.3 9.5-8.6 9.6"></path>
+              <path class="marca-nervura" d="M11.4 17.8c1.6-2.6 3.6-4.6 6.2-6.1"></path>
+            </svg>
+            <span class="marca-nome" translate="no">EcoColeta <span>Solidária</span></span>
           </a>
 
           <nav class="navegacao" aria-label="Navegação principal">
@@ -57,8 +66,7 @@
               :aria-current="view === 'home' ? 'page' : null"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 11 12 4l8 7v9H4z"></path>
-                <path d="M10 20v-6h4v6"></path>
+                <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"></path>
               </svg>
               Início
             </a>
@@ -70,9 +78,9 @@
               :aria-current="view === 'coletas' ? 'page' : null"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3.5 7.5h10v9h-10zM13.5 10.5h4l3 3v3h-7"></path>
-                <circle cx="7.5" cy="17.5" r="1.8"></circle>
-                <circle cx="17" cy="17.5" r="1.8"></circle>
+                <path d="M3 6.5h11v10H3zM14 9.5h4l3 3.5v3.5h-7"></path>
+                <circle cx="7" cy="17.5" r="2"></circle>
+                <circle cx="17.5" cy="17.5" r="2"></circle>
               </svg>
               Coletas
             </a>
@@ -84,8 +92,8 @@
               :aria-current="view === 'agendamento' ? 'page' : null"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="5.5" width="16" height="15" rx="2"></rect>
-                <path d="M4 10h16M8 3.5v3M16 3.5v3"></path>
+                <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect>
+                <path d="M3.5 10h17M8 3v4M16 3v4M12 13v4.5M9.75 15.25h4.5"></path>
               </svg>
               Agendar
             </a>
@@ -96,7 +104,7 @@
               :aria-current="view === 'painel' ? 'page' : null"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 20V10M12 20V4M19 20v-7"></path>
+                <path d="M5 20v-7M12 20V5M19 20v-10"></path>
               </svg>
               Painel
             </a>
@@ -108,10 +116,10 @@
               :aria-current="view === 'conta' ? 'page' : null"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="8" r="3.4"></circle>
-                <path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"></path>
+                <circle cx="12" cy="8" r="3.75"></circle>
+                <path d="M4.5 20.5c0-4 3.4-6.75 7.5-6.75s7.5 2.75 7.5 6.75"></path>
               </svg>
-              {{ usuarioAtual ? usuarioAtual.nome.split(' ')[0] : 'Entrar' }}
+              <span class="nav-conta-nome">{{ usuarioAtual ? primeiroNome : 'Entrar' }}</span>
             </a>
           </nav>
         </div>
@@ -122,82 +130,145 @@
           <div :key="view" class="pagina">
             <!-- INÍCIO -->
             <template v-if="view === 'home'">
-              <section class="hero wrap">
-                <h1 class="hero-titulo">
-                  Agende a coleta do seu reciclável.
-                  <span>Quem vive de reciclar passa para buscar.</span>
-                </h1>
-                <p class="hero-texto">
-                  A EcoColeta Solidária liga moradores de Campo Grande a catadores e cooperativas. Você diz o
-                  que separou, quando e onde. O resto vira volume reciclado no painel.
-                </p>
-                <div class="hero-acoes">
-                  <button class="btn btn-escuro" @click="irPara('agendamento')">Agendar coleta</button>
-                  <button class="btn-texto" @click="abrirCadastroCatador">Sou catador ou cooperativa</button>
-                </div>
-              </section>
-
-              <section class="calcada" aria-labelledby="titulo-material">
-                <div class="wrap">
-                  <h2 class="calcada-titulo" id="titulo-material">Comece pelo material que você separou</h2>
-                  <ul class="lixeiras" :class="{ entrada: animarEntrada }">
-                    <li v-for="(m, i) in tiposMaterial" :key="m.nome" :style="{ '--i': i }">
-                      <button
-                        class="lixeira-botao"
-                        type="button"
-                        :style="estiloMaterial(m.nome)"
-                        @click="comecarPor(m.nome)"
-                      >
-                        <span class="lixeira-palco"><lixeira :icone="m.icone"></lixeira></span>
-                        <span class="lixeira-nome">{{ m.nome }}</span>
-                        <span class="lixeira-dica">{{ m.dica }}</span>
+              <section class="hero">
+                <div class="wrap hero-grade">
+                  <div class="hero-texto">
+                    <h1>Agende a coleta do seu reciclável</h1>
+                    <p>
+                      Você separa em casa, um catador de Campo Grande busca na sua porta e o peso da coleta
+                      entra no painel da cidade.
+                    </p>
+                    <div class="hero-acoes">
+                      <button class="btn btn-claro" @click="irPara('agendamento')">Agendar coleta</button>
+                      <button class="link-claro" @click="abrirCadastroCatador">
+                        Sou catador ou cooperativa
                       </button>
-                    </li>
-                  </ul>
+                    </div>
+                  </div>
+
+                  <figure class="hero-exemplo" aria-label="Exemplo de pedido como o catador vê">
+                    <figcaption>Exemplo de pedido</figcaption>
+                    <article class="cartao-coleta" :style="estiloMaterial('Plástico')">
+                      <div class="coleta-topo">
+                        <span class="material-selo">
+                          <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            v-html="iconeMaterial('Plástico')"
+                          ></svg>
+                          Plástico
+                        </span>
+                        <span class="situacao" data-situacao="agendada">Agendada</span>
+                      </div>
+                      <p class="coleta-peso-grande">18 kg <span>estimados</span></p>
+                      <ul class="coleta-meta">
+                        <li>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect>
+                            <path d="M3.5 10h17M8 3v4M16 3v4"></path>
+                          </svg>
+                          Sábado, 09:30
+                        </li>
+                        <li>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21Z"></path>
+                            <circle cx="12" cy="9.5" r="2.5"></circle>
+                          </svg>
+                          Amambaí
+                        </li>
+                      </ul>
+                      <button class="btn btn-primario btn-bloco" @click="abrirCadastroCatador">
+                        Aceitar coleta
+                      </button>
+                    </article>
+                  </figure>
                 </div>
               </section>
 
-              <section class="funciona wrap" v-visivel>
-                <h2>Como funciona</h2>
-                <ol class="passos">
-                  <li style="--i: 0">
-                    <span class="passo-numero" aria-hidden="true">1</span>
-                    <h3>Crie sua conta</h3>
-                    <p>
-                      Diga se você é morador ou catador. Moradores informam o bairro, catadores informam a
-                      cooperativa ou associação.
+              <section class="secao wrap" aria-labelledby="titulo-material">
+                <h2 id="titulo-material">O que você separou?</h2>
+                <p class="secao-apoio">Escolha o material para começar o agendamento.</p>
+                <ul class="materiais">
+                  <li v-for="m in tiposMaterial" :key="m.nome">
+                    <button
+                      class="material-botao"
+                      type="button"
+                      :style="estiloMaterial(m.nome)"
+                      @click="comecarPor(m.nome)"
+                    >
+                      <span class="material-palco"><lixeira :icone="m.icone"></lixeira></span>
+                      <span class="material-nome">{{ m.nome }}</span>
+                      <span class="material-dica">{{ m.dica }}</span>
+                    </button>
+                  </li>
+                </ul>
+              </section>
+
+              <section class="secao wrap" aria-labelledby="titulo-funciona">
+                <h2 id="titulo-funciona">Como funciona</h2>
+                <div class="funciona">
+                  <div class="funciona-coluna">
+                    <h3>Para quem separa</h3>
+                    <ol class="passos">
+                      <li>
+                        <strong>Crie sua conta de morador</strong>
+                        <span>Nome, e-mail e bairro. Sem senha neste protótipo.</span>
+                      </li>
+                      <li>
+                        <strong>Agende a coleta</strong>
+                        <span>Material, quantidade estimada, dia, horário e endereço.</span>
+                      </li>
+                      <li>
+                        <strong>Acompanhe a situação</strong>
+                        <span>Você vê quando um catador aceita e quanto pesou a coleta.</span>
+                      </li>
+                    </ol>
+                  </div>
+                  <div class="funciona-coluna">
+                    <h3>Para quem coleta</h3>
+                    <ol class="passos">
+                      <li>
+                        <strong>Crie sua conta de catador</strong>
+                        <span>Informe a cooperativa ou associação, se tiver.</span>
+                      </li>
+                      <li>
+                        <strong>Aceite os pedidos que pode buscar</strong>
+                        <span>Você vê material, quilos, bairro e horário. O endereço aparece depois.</span>
+                      </li>
+                      <li>
+                        <strong>Registre o peso na coleta</strong>
+                        <span>O peso real entra no painel de reciclagem da cidade.</span>
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+              </section>
+
+              <section class="secao wrap" aria-labelledby="titulo-impacto">
+                <div class="impacto">
+                  <div>
+                    <h2 id="titulo-impacto">Reciclado até agora</h2>
+                    <p class="impacto-numero">{{ totalReciclado }} <span>kg</span></p>
+                    <p class="impacto-nota">
+                      Inclui {{ baseDemonstracao }} kg de dados de demonstração. Só entra o peso registrado
+                      pelo catador.
                     </p>
-                  </li>
-                  <li style="--i: 1">
-                    <span class="passo-numero" aria-hidden="true">2</span>
-                    <h3>Agende a coleta</h3>
-                    <p>Escolha dia, horário, endereço, tipo de material e a quantidade estimada em quilos.</p>
-                  </li>
-                  <li style="--i: 2">
-                    <span class="passo-numero" aria-hidden="true">3</span>
-                    <h3>Um catador aceita e busca</h3>
-                    <p>
-                      O catador vê o bairro, aceita o pedido e registra o peso na coleta. Você acompanha a
-                      situação, e o peso entra no painel.
-                    </p>
-                  </li>
-                </ol>
+                  </div>
+                  <button class="btn btn-contorno" @click="irPara('painel')">Ver painel</button>
+                </div>
               </section>
             </template>
 
             <!-- CONTA (RF01) -->
-            <section v-else-if="view === 'conta'" class="wrap duas-colunas">
-              <div class="coluna-texto">
-                <h1 class="titulo-pagina">{{ usuarioAtual ? 'Minha conta' : 'Entrar ou criar conta' }}</h1>
-                <p class="lede" v-if="!usuarioAtual">
-                  Escolha seu perfil. Se o e-mail já tiver conta, você entra direto. Se não tiver, criamos
-                  uma.
-                </p>
-                <p class="lede" v-else>Você está conectado(a). {{ textoContaLogada }}</p>
-              </div>
+            <section v-else-if="view === 'conta'" class="wrap pagina-estreita">
+              <h1 class="titulo-pagina">{{ usuarioAtual ? 'Minha conta' : 'Entrar ou criar conta' }}</h1>
+              <p class="lede" v-if="!usuarioAtual">
+                Escolha seu perfil. Se o e-mail já tiver conta, você entra direto. Se não tiver, criamos uma.
+              </p>
+              <p class="lede" v-else>Você está conectado(a). {{ textoContaLogada }}</p>
 
-              <div class="coluna-form">
-                <div v-if="usuarioAtual" class="conta-logada">
+              <div class="cartao">
+                <div v-if="usuarioAtual">
                   <dl class="dados">
                     <div>
                       <dt>Nome</dt>
@@ -205,7 +276,7 @@
                     </div>
                     <div>
                       <dt>Perfil</dt>
-                      <dd>{{ usuarioAtual.perfil === 'catador' ? 'Catador(a)' : 'Morador(a)' }}</dd>
+                      <dd>{{ ehCatador ? 'Catador(a)' : 'Morador(a)' }}</dd>
                     </div>
                     <div v-if="ehCatador">
                       <dt>Cooperativa ou associação</dt>
@@ -221,10 +292,10 @@
                     </div>
                   </dl>
                   <div class="acoes-linha">
-                    <button v-if="ehCatador" class="btn btn-escuro" @click="irPara('coletas')">
+                    <button v-if="ehCatador" class="btn btn-primario" @click="irPara('coletas')">
                       Ver coletas pedidas
                     </button>
-                    <button v-else class="btn btn-escuro" @click="irPara('agendamento')">
+                    <button v-else class="btn btn-primario" @click="irPara('agendamento')">
                       Agendar coleta
                     </button>
                     <button class="btn btn-contorno" @click="sair">Sair da conta</button>
@@ -232,12 +303,7 @@
                 </div>
 
                 <template v-else>
-                  <div
-                    class="segmento"
-                    :data-ativo="perfilForm"
-                    role="radiogroup"
-                    aria-label="Tipo de perfil"
-                  >
+                  <div class="segmento" role="radiogroup" aria-label="Tipo de perfil">
                     <button
                       type="button"
                       role="radio"
@@ -263,6 +329,7 @@
                       <label for="nome">Nome completo</label>
                       <input
                         id="nome"
+                        name="nome"
                         type="text"
                         v-model.trim="formConta.nome"
                         required
@@ -274,10 +341,12 @@
                       <label for="email">E-mail</label>
                       <input
                         id="email"
+                        name="email"
                         type="email"
                         v-model.trim="formConta.email"
                         required
                         autocomplete="email"
+                        spellcheck="false"
                       />
                     </div>
 
@@ -285,9 +354,11 @@
                       <label for="cooperativa">Cooperativa ou associação</label>
                       <input
                         id="cooperativa"
+                        name="cooperativa"
                         type="text"
                         v-model.trim="formConta.cooperativa"
-                        placeholder="Ex.: Cooperativa Recicla CG"
+                        placeholder="Ex.: Cooperativa Recicla CG…"
+                        autocomplete="organization"
                       />
                     </div>
 
@@ -295,9 +366,11 @@
                       <label for="bairro">Bairro</label>
                       <input
                         id="bairro"
+                        name="bairro"
+                        autocomplete="address-level3"
                         type="text"
                         v-model.trim="formConta.bairro"
-                        placeholder="Ex.: Amambaí"
+                        placeholder="Ex.: Amambaí…"
                       />
                     </div>
 
@@ -308,9 +381,8 @@
                     <p class="retorno" v-if="mensagemConta" role="status">{{ mensagemConta }}</p>
                     <p class="erro" v-if="erroConta" role="alert">{{ erroConta }}</p>
 
-                    <button type="submit" class="btn btn-escuro btn-bloco" :disabled="enviandoConta">
-                      {{ enviandoConta ? 'Entrando...' : 'Continuar como ' + (perfilForm === 'morador' ?
-                      'morador(a)' : 'catador(a)') }}
+                    <button type="submit" class="btn btn-primario btn-bloco" :disabled="enviandoConta">
+                      {{ enviandoConta ? 'Entrando…' : rotuloContinuar }}
                     </button>
                   </form>
                 </template>
@@ -319,15 +391,130 @@
 
             <!-- AGENDAMENTO (RF02) -->
             <section v-else-if="view === 'agendamento'" class="wrap">
-              <div class="duas-colunas">
-                <div class="coluna-texto">
-                  <h1 class="titulo-pagina">Agendar recolhimento</h1>
-                  <p class="lede">
-                    Diga quando e onde a coleta deve acontecer. O resumo ao lado se atualiza enquanto você
-                    preenche.
-                  </p>
+              <h1 class="titulo-pagina">Agendar coleta</h1>
+              <p class="lede">Diga o que separou, quando e onde. Um catador da região aceita e busca.</p>
 
-                  <aside class="resumo" aria-label="Resumo do agendamento">
+              <p v-if="!usuarioAtual" class="alerta">
+                Para agendar, <a href="#" @click.prevent="irPara('conta')">entre ou crie uma conta</a>. O
+                material que você escolheu fica guardado.
+              </p>
+
+              <p v-else-if="ehCatador" class="alerta">
+                Contas de catador não agendam coletas.
+                <a href="#" @click.prevent="irPara('coletas')">Ver coletas pedidas</a>
+              </p>
+
+              <div v-else class="agendar-grade">
+                <form class="cartao formulario" @submit.prevent="agendarColeta">
+                  <div class="campo">
+                    <span class="campo-legenda" id="material-label">Tipo de material</span>
+                    <div class="chips" role="radiogroup" aria-labelledby="material-label">
+                      <button
+                        type="button"
+                        class="chip"
+                        v-for="opc in tiposMaterial"
+                        :key="opc.nome"
+                        :class="{ selecionado: formAgenda.material === opc.nome }"
+                        :style="estiloMaterial(opc.nome)"
+                        role="radio"
+                        :aria-checked="formAgenda.material === opc.nome"
+                        @click="formAgenda.material = opc.nome; erroAgenda = ''"
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="opc.icone"></svg>
+                        {{ opc.nome }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="quantidade">Quantidade estimada (kg)</label>
+                    <input
+                      id="quantidade"
+                      name="quantidade"
+                      autocomplete="off"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      step="1"
+                      v-model.number="formAgenda.quantidade"
+                      placeholder="Ex.: 10…"
+                      required
+                    />
+                  </div>
+
+                  <div class="campo-linha">
+                    <div class="campo">
+                      <label for="data">Data</label>
+                      <input
+                        id="data"
+                        name="data"
+                        autocomplete="off"
+                        type="date"
+                        v-model="formAgenda.data"
+                        required
+                        :min="hoje"
+                      />
+                    </div>
+                    <div class="campo">
+                      <label for="horario">Horário</label>
+                      <input
+                        id="horario"
+                        name="horario"
+                        autocomplete="off"
+                        type="time"
+                        v-model="formAgenda.horario"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div class="campo">
+                    <label for="endereco">Endereço para coleta</label>
+                    <input
+                      id="endereco"
+                      name="endereco"
+                      type="text"
+                      v-model.trim="formAgenda.endereco"
+                      placeholder="Ex.: Rua das Hortênsias, 120…"
+                      required
+                      autocomplete="street-address"
+                      aria-describedby="endereco-dica"
+                    />
+                    <p class="campo-dica" id="endereco-dica">
+                      O endereço completo só aparece para o catador que aceitar a coleta.
+                    </p>
+                  </div>
+
+                  <div class="campo">
+                    <label for="bairro-coleta">Bairro</label>
+                    <input
+                      id="bairro-coleta"
+                      name="bairro-coleta"
+                      autocomplete="address-level3"
+                      type="text"
+                      v-model.trim="formAgenda.bairro"
+                      placeholder="Ex.: Amambaí…"
+                      required
+                    />
+                  </div>
+
+                  <p class="erro" v-if="erroAgenda" role="alert">{{ erroAgenda }}</p>
+
+                  <div class="confirmacao" v-if="mensagemAgenda" role="status">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m5 12.5 4.5 4.5L19 7.5"></path>
+                    </svg>
+                    <p>{{ mensagemAgenda }}</p>
+                  </div>
+
+                  <button type="submit" class="btn btn-primario btn-bloco" :disabled="enviandoAgenda">
+                    {{ enviandoAgenda ? 'Agendando…' : 'Agendar coleta' }}
+                  </button>
+                </form>
+
+                <aside class="cartao resumo" aria-label="Resumo do pedido">
+                  <h2 class="resumo-titulo">Seu pedido</h2>
+                  <div class="resumo-corpo">
                     <lixeira
                       :icone="materialSelecionado ? materialSelecionado.icone : ''"
                       :aberta="!!materialSelecionado"
@@ -337,7 +524,7 @@
                       <div>
                         <dt>Material</dt>
                         <dd :class="{ vazio: !formAgenda.material }">
-                          {{ formAgenda.material || 'Escolha no formulário' }}
+                          {{ formAgenda.material || 'Escolha ao lado' }}
                         </dd>
                       </div>
                       <div>
@@ -348,148 +535,65 @@
                       </div>
                       <div>
                         <dt>Quando</dt>
-                        <dd :class="{ vazio: !formAgenda.data }">
-                          {{ formAgenda.data ? formatarData(formAgenda.data) + (formAgenda.horario ? ' às ' +
-                          formAgenda.horario : '') : 'Defina data e horário' }}
-                        </dd>
+                        <dd :class="{ vazio: !formAgenda.data }">{{ resumoQuando }}</dd>
                       </div>
                       <div>
-                        <dt>Onde</dt>
-                        <dd :class="{ vazio: !formAgenda.endereco }">
-                          {{ formAgenda.endereco || 'Informe o endereço' }}
+                        <dt>Bairro</dt>
+                        <dd :class="{ vazio: !formAgenda.bairro }">
+                          {{ formAgenda.bairro || 'Informe o bairro' }}
                         </dd>
                       </div>
                     </dl>
-                  </aside>
-                </div>
-
-                <div class="coluna-form">
-                  <p v-if="!usuarioAtual" class="alerta">
-                    Para agendar, <a href="#" @click.prevent="irPara('conta')">entre ou crie uma conta</a>. O
-                    material que você escolheu fica guardado.
-                  </p>
-
-                  <p v-else-if="ehCatador" class="alerta">
-                    Contas de catador não agendam coletas.
-                    <a href="#" @click.prevent="irPara('coletas')">Ver coletas pedidas</a>
-                  </p>
-
-                  <form v-else class="formulario" @submit.prevent="agendarColeta">
-                    <div class="campo">
-                      <span class="campo-legenda" id="material-label">Tipo de material</span>
-                      <div class="chips" role="radiogroup" aria-labelledby="material-label">
-                        <button
-                          type="button"
-                          class="chip"
-                          v-for="opc in tiposMaterial"
-                          :key="opc.nome"
-                          :class="{ selecionado: formAgenda.material === opc.nome }"
-                          :style="estiloMaterial(opc.nome)"
-                          role="radio"
-                          :aria-checked="formAgenda.material === opc.nome"
-                          @click="formAgenda.material = opc.nome; erroAgenda = ''"
-                        >
-                          <svg viewBox="0 0 24 24" aria-hidden="true" v-html="opc.icone"></svg>
-                          {{ opc.nome }}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div class="campo-linha">
-                      <div class="campo">
-                        <label for="data">Data</label>
-                        <input id="data" type="date" v-model="formAgenda.data" required :min="hoje" />
-                      </div>
-                      <div class="campo">
-                        <label for="horario">Horário</label>
-                        <input id="horario" type="time" v-model="formAgenda.horario" required />
-                      </div>
-                    </div>
-
-                    <div class="campo">
-                      <label for="endereco">Endereço para coleta</label>
-                      <input
-                        id="endereco"
-                        type="text"
-                        v-model.trim="formAgenda.endereco"
-                        placeholder="Ex.: Rua das Hortênsias, 120"
-                        required
-                        autocomplete="street-address"
-                        aria-describedby="endereco-dica"
-                      />
-                      <p class="campo-dica" id="endereco-dica">
-                        O endereço completo só aparece para o catador que aceitar a coleta.
-                      </p>
-                    </div>
-
-                    <div class="campo">
-                      <label for="bairro-coleta">Bairro</label>
-                      <input
-                        id="bairro-coleta"
-                        type="text"
-                        v-model.trim="formAgenda.bairro"
-                        placeholder="Ex.: Amambaí"
-                        required
-                      />
-                    </div>
-
-                    <div class="campo">
-                      <label for="quantidade">Quantidade estimada (kg)</label>
-                      <input
-                        id="quantidade"
-                        type="number"
-                        inputmode="numeric"
-                        min="1"
-                        step="1"
-                        v-model.number="formAgenda.quantidade"
-                        required
-                      />
-                    </div>
-
-                    <p class="erro" v-if="erroAgenda" role="alert">{{ erroAgenda }}</p>
-
-                    <div class="confirmacao" v-if="mensagemAgenda" role="status">
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m5 12.5 4.5 4.5L19 7.5"></path>
-                      </svg>
-                      <p>{{ mensagemAgenda }}</p>
-                    </div>
-
-                    <button type="submit" class="btn btn-escuro btn-bloco" :disabled="enviandoAgenda">
-                      {{ enviandoAgenda ? 'Agendando…' : 'Agendar coleta' }}
-                    </button>
-                  </form>
-                </div>
+                  </div>
+                </aside>
               </div>
 
-              <div v-if="usuarioAtual && !ehCatador" class="meus-agendamentos">
-                <h2>Minhas coletas</h2>
-                <ul v-if="agendamentosDoUsuario.length">
+              <section
+                v-if="usuarioAtual && !ehCatador"
+                class="meus-agendamentos"
+                aria-labelledby="titulo-minhas"
+              >
+                <h2 id="titulo-minhas">Minhas coletas</h2>
+                <ul v-if="agendamentosDoUsuario.length" class="grade-cartoes">
                   <li
                     v-for="ag in agendamentosDoUsuario"
                     :key="ag.id"
+                    class="cartao-coleta"
                     :class="{ novo: ag.id === novoId }"
                     :style="estiloMaterial(ag.material)"
                   >
-                    <span class="ag-data">{{ formatarData(ag.data) }} às {{ ag.horario }}</span>
-                    <span class="ag-material">{{ ag.material }}, {{ ag.quantidade }} kg estimados</span>
-                    <span class="ag-endereco"
-                      >{{ ag.endereco }}<template v-if="ag.bairro">, {{ ag.bairro }}</template></span
-                    >
-                    <span class="ag-situacao">
-                      <span class="situacao" :data-situacao="ag.status">{{ situacoes[ag.status] }}</span>
-                      <span v-if="ag.status === 'aceita'">
-                        por {{ ag.nomeCatador }}<template v-if="ag.cooperativa">
-                          ({{ ag.cooperativa }})</template
-                        >
+                    <div class="coleta-topo">
+                      <span class="material-selo">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="iconeMaterial(ag.material)"></svg>
+                        {{ ag.material }}
                       </span>
-                      <span v-else-if="ag.status === 'concluida'">peso registrado: {{ ag.pesoReal }} kg</span>
-                      <span v-else-if="ag.status === 'agendada'">aguardando um catador</span>
-                    </span>
+                      <span class="situacao" :data-situacao="ag.status">{{ situacoes[ag.status] }}</span>
+                    </div>
+                    <p class="coleta-peso-grande" v-if="ag.status === 'concluida'">
+                      {{ ag.pesoReal }} kg <span>registrados</span>
+                    </p>
+                    <p class="coleta-peso-grande" v-else>{{ ag.quantidade }} kg <span>estimados</span></p>
+                    <ul class="coleta-meta">
+                      <li>{{ formatarData(ag.data) }} às {{ ag.horario }}</li>
+                      <li>{{ ag.endereco }}<template v-if="ag.bairro">, {{ ag.bairro }}</template></li>
+                    </ul>
+                    <p class="coleta-rodape" v-if="ag.status === 'aceita'">
+                      Aceita por {{ ag.nomeCatador }}<template v-if="ag.cooperativa">
+                        ({{ ag.cooperativa }})</template
+                      >
+                    </p>
+                    <p class="coleta-rodape" v-else-if="ag.status === 'agendada'">
+                      Aguardando um catador aceitar
+                    </p>
+                    <p class="coleta-rodape" v-else-if="ag.status === 'concluida'">
+                      Coletada por {{ ag.nomeCatador }}
+                    </p>
                   </li>
                 </ul>
-                <p v-else class="lista-vazia">Você ainda não agendou nenhuma coleta.</p>
-              </div>
+                <p v-else class="lista-vazia">
+                  Você ainda não agendou nenhuma coleta. Preencha o formulário acima para pedir a primeira.
+                </p>
+              </section>
             </section>
 
             <!-- COLETAS DO CATADOR -->
@@ -518,26 +622,40 @@
 
                 <section class="coletas-grupo" aria-labelledby="titulo-aceitas" v-if="minhasAceitas.length">
                   <h2 id="titulo-aceitas">Aceitas por você</h2>
-                  <ul class="lista-coletas">
+                  <ul class="lista-coletas grade-cartoes">
                     <li
                       v-for="ag in minhasAceitas"
                       :key="ag.id"
+                      class="cartao-coleta"
                       :class="{ novo: ag.id === novoId }"
                       :style="estiloMaterial(ag.material)"
                     >
-                      <div class="coleta-info">
-                        <p class="coleta-titulo">{{ ag.material }}, {{ ag.quantidade }} kg estimados</p>
-                        <p>{{ formatarData(ag.data) }} às {{ ag.horario }}</p>
-                        <p class="coleta-endereco">
-                          {{ ag.endereco }}<template v-if="ag.bairro">, {{ ag.bairro }}</template>
-                        </p>
-                        <p class="coleta-morador">Morador(a): {{ ag.nomeUsuario }}</p>
+                      <div class="coleta-topo">
+                        <span class="material-selo">
+                          <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            v-html="iconeMaterial(ag.material)"
+                          ></svg>
+                          {{ ag.material }}
+                        </span>
+                        <span class="situacao" data-situacao="aceita">Aceita</span>
                       </div>
+                      <p class="coleta-peso-grande">{{ ag.quantidade }} kg <span>estimados</span></p>
+                      <ul class="coleta-meta">
+                        <li>{{ formatarData(ag.data) }} às {{ ag.horario }}</li>
+                        <li class="coleta-endereco">
+                          {{ ag.endereco }}<template v-if="ag.bairro">, {{ ag.bairro }}</template>
+                        </li>
+                        <li>Morador(a): {{ ag.nomeUsuario }}</li>
+                      </ul>
                       <form class="coleta-peso" @submit.prevent="registrar(ag)" novalidate>
                         <div class="campo">
                           <label :for="'peso-' + ag.id">Peso na coleta (kg)</label>
                           <input
                             :id="'peso-' + ag.id"
+                            name="peso"
+                            autocomplete="off"
                             type="number"
                             inputmode="decimal"
                             min="0.1"
@@ -550,7 +668,7 @@
                             {{ errosPeso[ag.id] }}
                           </p>
                         </div>
-                        <button type="submit" class="btn btn-escuro">Registrar peso</button>
+                        <button type="submit" class="btn btn-primario">Registrar peso</button>
                       </form>
                     </li>
                   </ul>
@@ -558,14 +676,30 @@
 
                 <section class="coletas-grupo" aria-labelledby="titulo-abertos">
                   <h2 id="titulo-abertos">Pedidos abertos</h2>
-                  <ul class="lista-coletas" v-if="pedidosAbertos.length">
-                    <li v-for="ag in pedidosAbertos" :key="ag.id" :style="estiloMaterial(ag.material)">
-                      <div class="coleta-info">
-                        <p class="coleta-titulo">{{ ag.material }}, {{ ag.quantidade }} kg estimados</p>
-                        <p>{{ formatarData(ag.data) }} às {{ ag.horario }}</p>
-                        <p class="coleta-bairro">Bairro: {{ ag.bairro || 'não informado' }}</p>
+                  <ul class="lista-coletas grade-cartoes" v-if="pedidosAbertos.length">
+                    <li
+                      v-for="ag in pedidosAbertos"
+                      :key="ag.id"
+                      class="cartao-coleta"
+                      :style="estiloMaterial(ag.material)"
+                    >
+                      <div class="coleta-topo">
+                        <span class="material-selo">
+                          <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            v-html="iconeMaterial(ag.material)"
+                          ></svg>
+                          {{ ag.material }}
+                        </span>
+                        <span class="situacao" data-situacao="agendada">{{ situacoes.agendada }}</span>
                       </div>
-                      <button type="button" class="btn btn-escuro" @click="aceitar(ag)">
+                      <p class="coleta-peso-grande">{{ ag.quantidade }} kg <span>estimados</span></p>
+                      <ul class="coleta-meta">
+                        <li>{{ formatarData(ag.data) }} às {{ ag.horario }}</li>
+                        <li>Bairro: {{ ag.bairro || 'não informado' }}</li>
+                      </ul>
+                      <button type="button" class="btn btn-primario btn-bloco" @click="aceitar(ag)">
                         Aceitar coleta
                       </button>
                     </li>
@@ -581,17 +715,20 @@
                   v-if="minhasConcluidas.length"
                 >
                   <h2 id="titulo-concluidas">Concluídas por você</h2>
-                  <ul class="lista-coletas lista-coletas-compacta">
+                  <ul class="lista-coletas lista-compacta">
                     <li
                       v-for="ag in minhasConcluidas"
                       :key="ag.id"
+                      :id="'coleta-' + ag.id"
+                      tabindex="-1"
                       :class="{ novo: ag.id === novoId }"
                       :style="estiloMaterial(ag.material)"
                     >
-                      <div class="coleta-info">
-                        <p class="coleta-titulo">{{ ag.material }}, {{ ag.pesoReal }} kg</p>
-                        <p>{{ formatarData(ag.data) }}, {{ ag.bairro || 'bairro não informado' }}</p>
-                      </div>
+                      <span class="ponto" aria-hidden="true"></span>
+                      <span class="compacta-texto">
+                        <strong>{{ ag.material }}, {{ ag.pesoReal }} kg</strong>
+                        <span>{{ formatarData(ag.data) }}, {{ ag.bairro || 'bairro não informado' }}</span>
+                      </span>
                       <span class="situacao" data-situacao="concluida">Concluída</span>
                     </li>
                   </ul>
@@ -603,74 +740,78 @@
             <section v-else-if="view === 'painel'" class="wrap">
               <h1 class="titulo-pagina">Painel de impacto</h1>
               <p class="lede">
-                Volume reciclado e histórico das coletas. O painel é público: mostra bairro e material, nunca
-                nome ou endereço.
+                Quanto já foi reciclado e o histórico das coletas. O painel é público: mostra bairro e
+                material, nunca nome ou endereço.
               </p>
 
               <div class="numeros">
-                <div class="numero">
-                  <strong>{{ totalReciclado }}<small>kg</small></strong>
-                  <span>Volume total reciclado</span>
+                <div class="cartao numero numero-destaque">
+                  <span>Volume reciclado</span>
+                  <strong>{{ totalReciclado }} <small>kg</small></strong>
+                  <p class="nota-dados">
+                    Inclui {{ baseDemonstracao }} kg de dados de demonstração. Cada coleta concluída soma o
+                    peso registrado pelo catador.
+                  </p>
                 </div>
-                <div class="numero">
-                  <strong>{{ agendamentos.length }}</strong>
+                <div class="cartao numero">
                   <span>Coletas registradas neste navegador</span>
+                  <strong>{{ agendamentos.length }}</strong>
                 </div>
-                <div class="numero">
-                  <strong class="numero-texto">{{ materialPrincipalExibido }}</strong>
+                <div class="cartao numero">
                   <span>Material mais coletado</span>
-                </div>
-              </div>
-              <p class="nota-dados">
-                O total inclui {{ baseDemonstracao }} kg de dados de demonstração. Cada coleta concluída soma
-                o peso registrado pelo catador.
-              </p>
-
-              <h2 class="secao-titulo">Volume por material</h2>
-              <div class="barras" v-visivel>
-                <div
-                  class="barra"
-                  v-for="(item, i) in volumeExibido"
-                  :key="item.material"
-                  :style="{ ...estiloMaterial(item.material), '--p': item.percentual + '%', '--i': i }"
-                >
-                  <span class="barra-nome">{{ item.material }}</span>
-                  <div class="barra-trilho"><div class="barra-cheia"></div></div>
-                  <span class="barra-valor">{{ item.kg }} kg</span>
+                  <strong class="numero-texto">{{ materialPrincipalExibido }}</strong>
                 </div>
               </div>
 
-              <h2 class="secao-titulo">Histórico de coletas</h2>
-              <table class="tabela" v-if="agendamentos.length">
-                <thead>
-                  <tr>
-                    <th scope="col">Data</th>
-                    <th scope="col">Material</th>
-                    <th scope="col">Quantidade</th>
-                    <th scope="col">Bairro</th>
-                    <th scope="col">Situação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="ag in historicoPublico" :key="ag.id" :style="estiloMaterial(ag.material)">
-                    <td data-label="Data">{{ formatarData(ag.data) }}</td>
-                    <td data-label="Material">
-                      <span class="ponto" aria-hidden="true"></span>{{ ag.material }}
-                    </td>
-                    <td data-label="Quantidade">
-                      {{ ag.quantidade }} kg<template v-if="!ag.pesoConfirmado"> estimados</template>
-                    </td>
-                    <td data-label="Bairro">{{ ag.bairro || 'Não informado' }}</td>
-                    <td data-label="Situação">
-                      <span class="situacao" :data-situacao="ag.status">{{ situacoes[ag.status] }}</span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <p v-else class="alerta">
-                Nenhuma coleta agendada ainda.
-                <a href="#" @click.prevent="irPara('agendamento')">Agende a primeira.</a>
-              </p>
+              <section class="cartao" aria-labelledby="titulo-volume">
+                <h2 id="titulo-volume" class="cartao-titulo">Volume por material</h2>
+                <div class="barras" v-visivel>
+                  <div
+                    class="barra"
+                    v-for="(item, i) in volumeExibido"
+                    :key="item.material"
+                    :style="{ ...estiloMaterial(item.material), '--p': item.percentual + '%', '--i': i }"
+                  >
+                    <span class="barra-nome">{{ item.material }}</span>
+                    <div class="barra-trilho"><div class="barra-cheia"></div></div>
+                    <span class="barra-valor">{{ item.kg }} kg</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="cartao" aria-labelledby="titulo-historico">
+                <h2 id="titulo-historico" class="cartao-titulo">Histórico de coletas</h2>
+                <table class="tabela" v-if="agendamentos.length">
+                  <thead>
+                    <tr>
+                      <th scope="col">Data</th>
+                      <th scope="col">Material</th>
+                      <th scope="col">Quantidade</th>
+                      <th scope="col">Bairro</th>
+                      <th scope="col">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="ag in historicoPublico" :key="ag.id" :style="estiloMaterial(ag.material)">
+                      <td data-label="Data">{{ formatarData(ag.data) }}</td>
+                      <td data-label="Material">
+                        <span class="ponto" aria-hidden="true"></span>{{ ag.material }}
+                      </td>
+                      <td data-label="Quantidade">
+                        {{ ag.quantidade }} kg<template v-if="!ag.pesoConfirmado"> estimados</template>
+                      </td>
+                      <td data-label="Bairro">{{ ag.bairro || 'Não informado' }}</td>
+                      <td data-label="Situação">
+                        <span class="situacao" :data-situacao="ag.status">{{ situacoes[ag.status] }}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p v-else class="lista-vazia">
+                  Nenhuma coleta registrada ainda.
+                  <a href="#" @click.prevent="irPara('agendamento')">Agende a primeira.</a>
+                </p>
+              </section>
             </section>
           </div>
         </transition>

@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:37:56+00:00",
+  "title": "Design System: EcoColeta Solidária",
+  "extensions": {
+    "colorMeta": {
+      "verde-floresta": {
+        "role": "primary",
+        "displayName": "Verde-floresta",
+        "tonalRamp": [
+          "#052a22",
+          "#083f33",
+          "#0b5545",
+          "#2f7363",
+          "#5c9686",
+          "#8cbaad",
+          "#bfdcd3",
+          "#e7f3ef"
+        ]
+      },
+      "menta": {
+        "role": "primary",
+        "displayName": "Menta",
+        "tonalRamp": [
+          "#1f5a3f",
+          "#3e7c5f",
+          "#669e83",
+          "#8fc0a7",
+          "#b6dfc9",
+          "#cfe9db",
+          "#e2f3ea",
+          "#f2faf6"
+        ]
+      },
+      "folha": {
+        "role": "primary",
+        "displayName": "Folha"
+      },
+      "fundo-cinza-verde": {
+        "role": "neutral",
+        "displayName": "Fundo cinza-verde"
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta"
+      },
+      "material-papel": {
+        "role": "tertiary",
+        "displayName": "Azul papel"
+      },
+      "material-plastico": {
+        "role": "tertiary",
+        "displayName": "Vermelho plástico"
+      },
+      "material-vidro": {
+        "role": "tertiary",
+        "displayName": "Verde vidro"
+      },
+      "material-metal": {
+        "role": "tertiary",
+        "displayName": "Amarelo metal"
+      },
+      "material-misto": {
+        "role": "tertiary",
+        "displayName": "Cinza misto"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Só o título do hero."
+      },
+      "numero": {
+        "displayName": "Número",
+        "purpose": "Quilos no cartão de pedido, impacto e painel."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cartao",
+        "value": "0 1px 2px rgba(19,33,28,.06), 0 8px 24px -12px rgba(19,33,28,.18)",
+        "purpose": "Todo cartão."
+      },
+      {
+        "name": "cartao-sobre-verde",
+        "value": "0 2px 4px rgba(19,33,28,.06), 0 18px 40px -18px rgba(0,0,0,.45)",
+        "purpose": "Cartão de exemplo sobre o hero verde."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Troca de tela, tampa da lixeira, barras do painel."
+      },
+      {
+        "name": "realce",
+        "value": "anel folha de 3px que some em 2s",
+        "purpose": "Cartão recém-aceito ou concluído."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "campos",
+        "value": "480px"
+      },
+      {
+        "name": "chips",
+        "value": "560px"
+      },
+      {
+        "name": "materiais",
+        "value": "640px"
+      },
+      {
+        "name": "navegacao",
+        "value": "760px"
+      },
+      {
+        "name": "colunas",
+        "value": "820px"
+      },
+      {
+        "name": "hero",
+        "value": "900px"
+      },
+      {
+        "name": "materiais-5",
+        "value": "980px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Única cor de ação.",
+      "html": "<button class=\"ds-btn\">Agendar coleta</button>",
+      "css": ".ds-btn{min-height:52px;padding:0 24px;font:700 1.0625rem/1.3 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#fff;background:#0b5545;border:0;border-radius:999px;cursor:pointer;transition:background-color .18s,transform .12s}.ds-btn:hover{background:#083f33}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:3px solid #0b5545;outline-offset:3px}"
+    },
+    {
+      "name": "Botão contorno",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ação secundária.",
+      "html": "<button class=\"ds-btn-c\">Ver painel</button>",
+      "css": ".ds-btn-c{min-height:52px;padding:0 24px;font:700 1.0625rem/1.3 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#0b5545;background:#fff;border:1.5px solid #dbe4df;border-radius:999px;cursor:pointer}.ds-btn-c:hover{border-color:#0b5545}.ds-btn-c:focus-visible{outline:3px solid #0b5545;outline-offset:3px}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com rótulo acima.",
+      "html": "<label class=\"ds-l\">Bairro<input class=\"ds-in\" placeholder=\"Ex.: Amambaí…\"></label>",
+      "css": ".ds-l{display:grid;gap:6px;font:700 .97rem 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#13211c}.ds-in{min-height:52px;padding:10px 15px;font:400 1.0625rem 'Atkinson Hyperlegible Next',system-ui,sans-serif;border:1.5px solid #dbe4df;border-radius:12px}.ds-in:focus{outline:none;border-color:#0b5545;box-shadow:0 0 0 3px rgba(11,85,69,.18)}"
+    },
+    {
+      "name": "Situação",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Situação sempre escrita.",
+      "html": "<span class=\"ds-s\">Agendada</span> <span class=\"ds-s ds-ok\">Concluída</span>",
+      "css": ".ds-s{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;font:700 .88rem/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#4d5d56;background:#e7eeea;border-radius:999px}.ds-s::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.ds-ok{color:#0b5545;background:#e2f3ea}"
+    },
+    {
+      "name": "Cartão de pedido",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Unidade visual do produto.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-top\"><span class=\"ds-mat\">Plástico</span><span class=\"ds-s\">Agendada</span></div><p class=\"ds-kg\">18 kg <span>estimados</span></p><p class=\"ds-meta\">Sábado, 09:30<br>Amambaí</p><button class=\"ds-btn\">Aceitar coleta</button></article>",
+      "css": ".ds-card{display:grid;gap:12px;max-width:320px;padding:18px;background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(19,33,28,.06),0 8px 24px -12px rgba(19,33,28,.18);font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-top{display:flex;justify-content:space-between;align-items:center}.ds-mat{padding:4px 12px;font-weight:700;font-size:.92rem;color:#621818;background:#fbe8e8;border-radius:999px}.ds-s{padding:2px 10px;font-weight:700;font-size:.88rem;color:#4d5d56;background:#e7eeea;border-radius:999px}.ds-kg{margin:0;font-size:1.85rem;font-weight:800}.ds-kg span{font-size:1rem;font-weight:400;color:#4d5d56}.ds-meta{margin:0;color:#4d5d56}.ds-btn{min-height:52px;color:#fff;background:#0b5545;border:0;border-radius:999px;font:700 1.0625rem 'Atkinson Hyperlegible Next',system-ui,sans-serif}"
+    },
+    {
+      "name": "Navegação inferior",
+      "kind": "nav",
+      "refersTo": "nav-bottom-active",
+      "description": "Barra fixa no celular.",
+      "html": "<nav class=\"ds-nav\"><a class=\"on\">Início</a><a>Agendar</a><a>Painel</a><a>Entrar</a></nav>",
+      "css": ".ds-nav{display:grid;grid-template-columns:repeat(4,1fr);padding:8px;background:#fff;border-top:1px solid #dbe4df;font:600 .82rem 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-nav a{padding:8px 4px;text-align:center;color:#4d5d56;border-radius:999px}.ds-nav a.on{color:#0b5545;font-weight:700;background:#e2f3ea}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Pedido à Vista",
+    "overview": "Padrão de app ecológico executado com acabamento de produto real; a identidade vem do cartão de pedido, igual em todo o produto, e não de enfeite.",
+    "keyCharacteristics": [
+      "Um cartão de pedido como unidade visual de todo o produto.",
+      "Verde-floresta como única cor de ação; menta para preenchimentos.",
+      "Cores de material só em selos, ícones, lixeiras e barras.",
+      "Botões, situações e navegação ativa em pílula; cartões com 16 px de raio.",
+      "Lixeira ilustrada que abre a tampa ao escolher o material."
+    ],
+    "rules": [
+      {
+        "name": "The Cor-Quer-Dizer-Material Rule",
+        "body": "Azul, vermelho, amarelo e o verde do vidro só aparecem para identificar material.",
+        "section": "colors"
+      },
+      {
+        "name": "The Um-Verde-Age Rule",
+        "body": "Só o verde-floresta pede ação.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sem-Caixa-Alta Rule",
+        "body": "Nada em caixa alta nem com espaçamento aberto.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sombra-Neutra Rule",
+        "body": "Sombras nunca coloridas nem com deslocamento zero.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do mostrar todo pedido de coleta no cartão de pedido, com os mesmos campos na mesma ordem.",
+      "Do escrever a situação em texto dentro da pílula; a cor só reforça.",
+      "Do manter alvos de toque de 52 px nos controles principais e no mínimo 44 px em qualquer elemento interativo.",
+      "Do rotular dados de demonstração onde aparecerem."
+    ],
+    "donts": [
+      "Don't voltar ao logotipo de quadrados coloridos nem a qualquer marca que lembre Windows/Office.",
+      "Don't usar azul, vermelho ou amarelo de material como cor de interface.",
+      "Don't usar sombra colorida, gradiente decorativo, glifo ♻ como ícone ou texto em caixa alta com espaçamento aberto.",
+      "Don't mostrar nome ou endereço de morador fora da tela do catador que aceitou a coleta."
+    ]
+  }
+}
