@@ -22,10 +22,11 @@ A interface foi desenhada para quem mais depende dela: o catador, com o celular 
 
 ### Explore em 2 minutos
 
-1. Abra a [demonstração](https://ralfmota.github.io/ecocoleta/) e clique em **Explorar como morador**. São dados fictícios, sem cadastro e separados de qualquer conta real. Agende uma coleta.
-2. Na faixa de demonstração, troque para **catador**. Aceite um pedido (o desfazer fica disponível por 10 segundos) e registre o peso.
-3. Abra o **Painel** e veja o total por material.
-4. Teste o modo escuro (botão de lua) e a navegação só pelo teclado.
+1. Abra a [demonstração](https://ralfmota.github.io/ecocoleta/) e, em "Como funciona", toque em **Ver simulação** para ver um pedido indo de agendado a concluído.
+2. Clique em **Explorar como morador**. São dados fictícios, sem cadastro e separados de qualquer conta real. Agende uma coleta.
+3. Na faixa de demonstração, troque para **catador**. Aceite um pedido (o desfazer fica disponível por 10 segundos) e registre o peso.
+4. Abra o **Painel** e veja o total por material.
+5. Teste o modo escuro (botão de lua) e a navegação só pelo teclado.
 
 ### O que o projeto demonstra
 
