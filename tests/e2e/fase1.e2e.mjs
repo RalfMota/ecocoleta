@@ -225,11 +225,158 @@ async function cenario(browser, largura) {
   await contexto.close();
 }
 
+// Rotas por tela, desfazer/desistir, conferência de peso e demonstração.
+async function cenarioExtras(browser, largura) {
+  const contexto = await browser.newContext(largura);
+  const page = await contexto.newPage();
+  const errosPagina = [];
+  page.on("pageerror", (e) => errosPagina.push(e.message));
+  if (VUE_LOCAL) {
+    await page.route("https://unpkg.com/**", (r) =>
+      r.fulfill({ path: VUE_LOCAL, contentType: "application/javascript" })
+    );
+  }
+  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await page.waitForTimeout(600);
+  const h1 = async () => (await page.locator("h1").innerText()).trim();
+
+  // 1. Cada tela tem endereço e título; recarregar e Voltar funcionam.
+  await navegar(page, /Painel/);
+  assert.match(page.url(), /#\/painel$/);
+  assert.match(await page.title(), /^Painel de impacto/);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForTimeout(600);
+  assert.equal(await h1(), "Painel de impacto", "recarregar mantém a tela");
+  await navegar(page, /Agendar/);
+  assert.match(await page.title(), /^Agendar coleta/);
+  await page.goBack();
+  await page.waitForTimeout(500);
+  assert.equal(await h1(), "Painel de impacto", "Voltar retorna à tela anterior");
+  await page.goBack();
+  await page.waitForTimeout(500);
+  assert.equal(await h1(), "Coleta de recicláveis em Campo Grande", "Voltar chega à Início");
+
+  // 2. Dados reais já salvos no navegador (conta e coleta de outra pessoa).
+  const real = {
+    usuarios: [{ id: "r1", nome: "Bia Real", email: "bia@exemplo.com", perfil: "morador", bairro: "Centro" }],
+    agendamentos: [
+      {
+        id: "r-1",
+        usuarioId: "r1",
+        nomeUsuario: "Bia Real",
+        endereco: "Rua Verdadeira, 9",
+        bairro: "Centro",
+        data: "2030-06-01",
+        horario: "10:00",
+        material: "Metal",
+        quantidade: 9,
+        status: "agendada",
+      },
+    ],
+  };
+  await page.evaluate((r) => {
+    localStorage.setItem("ecocoleta_usuarios", JSON.stringify(r.usuarios));
+    localStorage.setItem("ecocoleta_agendamentos", JSON.stringify(r.agendamentos));
+    localStorage.setItem("ecocoleta_sessao", JSON.stringify(r.usuarios[0]));
+  }, real);
+  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await page.waitForTimeout(600);
+  const reaisAntes = await page.evaluate(() => [
+    localStorage.getItem("ecocoleta_usuarios"),
+    localStorage.getItem("ecocoleta_agendamentos"),
+  ]);
+
+  // 3. Explorar como morador: dados fictícios, sem e-mail nem endereço próprios.
+  await page.getByRole("button", { name: "Explorar como morador" }).click();
+  await page.waitForTimeout(500);
+  assert.match(await page.locator(".faixa-demo").innerText(), /Demonstração/);
+  assert.equal(await h1(), "Agendar coleta");
+  assert.match(await page.locator(".meus-agendamentos").innerText(), /12 kg/);
+
+  // 4. Trocar para catador: só pedidos fictícios, nunca a coleta real.
+  await page.getByRole("button", { name: "Ver como catador" }).click();
+  await page.waitForTimeout(500);
+  assert.equal(await h1(), "Coletas pedidas");
+  const abertos = await page.locator("#titulo-abertos + .lista-coletas").innerText();
+  assert.match(abertos, /Tiradentes/);
+  assert.doesNotMatch(abertos, /Centro|Metal/, "a coleta real não aparece na demonstração");
+
+  // 5. Aceitar e desfazer; desistir e desfazer.
+  const cartaoVidro = () => page.locator(".lista-coletas > li", { hasText: "Vidro" }).first();
+  await cartaoVidro().getByRole("button", { name: "Aceitar coleta" }).click();
+  await page.waitForTimeout(400);
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await page.waitForTimeout(400);
+  assert.match(await page.locator("#retorno-coletas").innerText(), /Aceite desfeito/);
+  assert.match(await page.locator("#titulo-abertos + .lista-coletas").innerText(), /Vidro/);
+
+  await cartaoVidro().getByRole("button", { name: "Aceitar coleta" }).click();
+  await page.waitForTimeout(400);
+  await cartaoVidro().getByRole("button", { name: "Desistir desta coleta" }).click();
+  await page.waitForTimeout(400);
+  assert.match(await page.locator("#retorno-coletas").innerText(), /voltou para Pedidos abertos/);
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await page.waitForTimeout(400);
+  assert.match(await page.locator("#titulo-aceitas + .lista-coletas").innerText(), /Vidro/);
+
+  // 6. Recarregar conserva a demonstração e a coleta em andamento, sem duplicar exemplos.
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator(".faixa-demo").count(), 1, "recarregar mantém a demonstração");
+  assert.match(await page.locator("#titulo-aceitas + .lista-coletas").innerText(), /Vidro/);
+  const idsDemo = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("ecocoleta_demo_agendamentos")).map((a) => a.id)
+  );
+  assert.deepEqual(idsDemo.sort(), ["demo-1", "demo-2", "demo-3"], "cada exemplo existe uma vez");
+
+  // 7. Peso muito longe da estimativa pede confirmação; Corrigir volta ao campo.
+  const aceita = page.locator("#titulo-aceitas + .lista-coletas > li").first();
+  await aceita.locator("input").fill("60");
+  await aceita.getByRole("button", { name: "Registrar peso" }).click();
+  await page.waitForTimeout(400);
+  assert.match(await aceita.locator(".confirmar-peso").innerText(), /Você digitou 60 kg/);
+  await semViolacoes(page, "lista do catador na demonstração");
+  await aceita.getByRole("button", { name: "Corrigir" }).click();
+  await page.waitForTimeout(300);
+  assert.equal(await focadoId(page), "peso-demo-2", "Corrigir volta ao campo de peso");
+  await aceita.locator("input").fill("6.5");
+  await aceita.getByRole("button", { name: "Registrar peso" }).click();
+  await page.waitForTimeout(500);
+  assert.match(await page.locator("#retorno-coletas").innerText(), /Peso registrado: 6.5 kg/);
+
+  // 8. Sair da demonstração devolve a sessão real, com os dados reais intactos.
+  await page.getByRole("button", { name: "Sair da demonstração" }).first().click();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator(".faixa-demo").count(), 0);
+  assert.match(await page.locator(".nav-conta").innerText(), /Bia/);
+  const reaisDepois = await page.evaluate(() => [
+    localStorage.getItem("ecocoleta_usuarios"),
+    localStorage.getItem("ecocoleta_agendamentos"),
+  ]);
+  assert.deepEqual(reaisDepois, reaisAntes, "contas e coletas reais preservadas");
+
+  // 9. Voltar à demonstração reaproveita a sessão local.
+  await navegar(page, /Início/);
+  await page.getByRole("button", { name: "Explorar como catador" }).click();
+  await page.waitForTimeout(500);
+  assert.match(await page.locator("#titulo-concluidas + .lista-coletas").innerText(), /Vidro, 6.5 kg/);
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("ecocoleta_demo_agendamentos")).length),
+    3
+  );
+  await page.getByRole("button", { name: "Sair da demonstração" }).first().click();
+
+  assert.deepEqual(errosPagina, [], "sem erros de JavaScript na página");
+  await contexto.close();
+}
+
 const browser = await chromium.launch();
 try {
   for (const largura of LARGURAS) {
     await cenario(browser, largura);
     console.log(`ok - fluxos principais e acessibilidade (${largura.nome})`);
+    await cenarioExtras(browser, largura);
+    console.log(`ok - rotas, desfazer, conferência de peso e demonstração (${largura.nome})`);
   }
 } finally {
   await browser.close();

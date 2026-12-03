@@ -1112,6 +1112,107 @@ input[aria-invalid="true"] {
   box-shadow: var(--sombra);
 }
 
+/* ---------- Botões auxiliares, demonstração e conferências ---------- */
+
+.btn-pequeno {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  font-size: 0.95rem;
+}
+.btn-discreto {
+  color: var(--suave);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.btn-discreto:hover {
+  color: var(--tinta);
+}
+.cartao-coleta > .btn-discreto {
+  justify-self: start;
+  padding-inline: 0;
+}
+
+.faixa-demo {
+  background: var(--aviso-fundo);
+  border-bottom: 1px solid var(--aviso-borda);
+}
+.faixa-demo-interna {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0;
+}
+.faixa-demo p {
+  font-size: 0.95rem;
+}
+.faixa-demo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.faixa-demo-acoes .btn {
+  padding-inline: 0.9rem;
+}
+.faixa-demo-acoes .btn-discreto {
+  padding-inline: 0.25rem;
+}
+.sem-quebra {
+  white-space: nowrap;
+}
+
+.explorar {
+  display: grid;
+  gap: 1rem;
+  margin-top: calc(3rem + clamp(1.75rem, 5vw, 2.5rem));
+  padding: 1.25rem 0;
+  border-block: 1px solid var(--linha);
+}
+.explorar h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.explorar p {
+  margin-top: 0.25rem;
+  color: var(--suave);
+}
+.explorar-acoes {
+  display: grid;
+  gap: 0.6rem;
+}
+@media (min-width: 640px) {
+  .explorar {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .explorar-acoes {
+    grid-template-columns: auto auto;
+  }
+}
+.explorar + .secao {
+  margin-top: clamp(2.25rem, 6vw, 3.25rem);
+}
+
+.retorno-acao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.confirmar-peso {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--aviso-fundo);
+  border: 1px solid var(--aviso-borda);
+  border-radius: var(--raio-campo);
+}
+
 /* ---------- Mensagens ---------- */
 
 .alerta,

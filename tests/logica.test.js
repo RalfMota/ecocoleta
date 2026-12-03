@@ -16,6 +16,14 @@ import {
   paraPainelPublico,
   calcularParticipacao,
   formatarDataCurta,
+  devolverColeta,
+  pesoForaDoEsperado,
+  telaDaRota,
+  tituloDaTela,
+  ROTAS,
+  criarDadosDemonstracao,
+  DEMO_MORADOR,
+  DEMO_CATADOR,
 } from "../js/logica.js";
 
 const materiaisExemplo = [
@@ -281,5 +289,61 @@ describe("formatarDataCurta", () => {
 
   it("devolve texto vazio sem data", () => {
     expect(formatarDataCurta("")).toBe("");
+  });
+});
+
+describe("devolverColeta", () => {
+  it("volta a coleta para agendada e apaga quem tinha aceitado", () => {
+    const devolvida = devolverColeta(aceitarColeta(pedido, catador), "c1");
+    expect(devolvida.status).toBe("agendada");
+    expect(devolvida).not.toHaveProperty("catadorId");
+    expect(devolvida).not.toHaveProperty("nomeCatador");
+    expect(devolvida.endereco).toBe(pedido.endereco);
+  });
+
+  it("só o catador que aceitou pode devolver", () => {
+    expect(() => devolverColeta(aceitarColeta(pedido, catador), "c2")).toThrow(/catador que aceitou/);
+    expect(() => devolverColeta(pedido, "c1")).toThrow(/catador que aceitou/);
+  });
+});
+
+describe("pesoForaDoEsperado", () => {
+  it("aponta peso acima de 3 vezes ou abaixo de um terço da estimativa", () => {
+    expect(pesoForaDoEsperado(180, 18)).toBe(true);
+    expect(pesoForaDoEsperado(5, 18)).toBe(true);
+    expect(pesoForaDoEsperado(17, 18)).toBe(false);
+    expect(pesoForaDoEsperado(54, 18)).toBe(false);
+  });
+
+  it("não reclama sem estimativa válida", () => {
+    expect(pesoForaDoEsperado(10, 0)).toBe(false);
+    expect(pesoForaDoEsperado(10, undefined)).toBe(false);
+  });
+});
+
+describe("rotas", () => {
+  it("traduz o hash em tela e ignora âncoras que não são rotas", () => {
+    expect(telaDaRota("#/painel")).toBe("painel");
+    expect(telaDaRota(ROTAS.agendamento)).toBe("agendamento");
+    expect(telaDaRota("#/")).toBe("home");
+    expect(telaDaRota("")).toBe(null);
+    expect(telaDaRota("#conteudo")).toBe(null);
+  });
+
+  it("dá um título próprio a cada tela", () => {
+    expect(tituloDaTela("painel")).toMatch(/^Painel de impacto/);
+    expect(tituloDaTela("agendamento")).toMatch(/^Agendar coleta/);
+  });
+});
+
+describe("criarDadosDemonstracao", () => {
+  it("gera pedidos fictícios com ids fixos e sem dados reais", () => {
+    const a = criarDadosDemonstracao();
+    const b = criarDadosDemonstracao();
+    expect(a.map((x) => x.id)).toEqual(b.map((x) => x.id));
+    expect(a.every((x) => x.id.startsWith("demo-"))).toBe(true);
+    expect(JSON.stringify(a)).toMatch(/demonstração/);
+    expect(DEMO_MORADOR.perfil).toBe("morador");
+    expect(DEMO_CATADOR.perfil).toBe("catador");
   });
 });

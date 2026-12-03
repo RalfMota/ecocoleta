@@ -52,7 +52,7 @@
         <div class="wrap topo-interno">
           <a
             class="marca"
-            href="#"
+            href="#/"
             @click.prevent="irPara('home')"
             aria-label="EcoColeta Solidária, página inicial"
           >
@@ -69,7 +69,7 @@
 
           <nav class="navegacao" aria-label="Navegação principal">
             <a
-              href="#"
+              href="#/"
               @click.prevent="irPara('home')"
               :class="{ ativo: view === 'home' }"
               :aria-current="view === 'home' ? 'page' : null"
@@ -81,7 +81,7 @@
             </a>
             <a
               v-if="ehCatador"
-              href="#"
+              href="#/coletas"
               @click.prevent="irPara('coletas')"
               :class="{ ativo: view === 'coletas' }"
               :aria-current="view === 'coletas' ? 'page' : null"
@@ -95,7 +95,7 @@
             </a>
             <a
               v-else
-              href="#"
+              href="#/agendar"
               @click.prevent="irPara('agendamento')"
               :class="{ ativo: view === 'agendamento' }"
               :aria-current="view === 'agendamento' ? 'page' : null"
@@ -107,7 +107,7 @@
               Agendar
             </a>
             <a
-              href="#"
+              href="#/painel"
               @click.prevent="irPara('painel')"
               :class="{ ativo: view === 'painel' }"
               :aria-current="view === 'painel' ? 'page' : null"
@@ -118,7 +118,7 @@
               Painel
             </a>
             <a
-              href="#"
+              href="#/conta"
               class="nav-conta"
               @click.prevent="usuarioAtual ? irPara('conta') : abrirCadastro('morador')"
               :class="{ ativo: view === 'conta' }"
@@ -151,6 +151,23 @@
           </button>
         </div>
       </header>
+
+      <div v-if="modoDemo" class="faixa-demo" role="region" aria-label="Modo demonstração">
+        <div class="wrap faixa-demo-interna">
+          <p>
+            <strong>Demonstração</strong>: dados fictícios, separados das contas reais. Você está como {{
+            ehCatador ? 'catador' : 'morador' }}.
+          </p>
+          <div class="faixa-demo-acoes">
+            <button type="button" class="btn btn-contorno btn-pequeno" @click="alternarPerfilDemo">
+              {{ ehCatador ? 'Ver como morador' : 'Ver como catador' }}
+            </button>
+            <button type="button" class="btn btn-pequeno btn-discreto" @click="sairDaDemonstracao">
+              Sair da demonstração
+            </button>
+          </div>
+        </div>
+      </div>
 
       <main id="conteudo" tabindex="-1">
         <transition name="pagina" mode="out-in">
@@ -211,6 +228,21 @@
                       </ul>
                     </div>
                   </figure>
+                </div>
+              </section>
+
+              <section v-if="!modoDemo" class="wrap explorar" aria-labelledby="titulo-explorar">
+                <div>
+                  <h2 id="titulo-explorar">Só quer conhecer?</h2>
+                  <p>Experimente os dois lados com dados fictícios, sem informar e-mail nem endereço.</p>
+                </div>
+                <div class="explorar-acoes">
+                  <button type="button" class="btn btn-contorno" @click="explorarComo('morador')">
+                    Explorar como morador
+                  </button>
+                  <button type="button" class="btn btn-contorno" @click="explorarComo('catador')">
+                    Explorar como catador
+                  </button>
                 </div>
               </section>
 
@@ -327,7 +359,9 @@
                     <button v-else class="btn btn-primario" @click="irPara('agendamento')">
                       Agendar coleta
                     </button>
-                    <button class="btn btn-contorno" @click="sair">Sair da conta</button>
+                    <button class="btn btn-contorno" @click="sair">
+                      {{ modoDemo ? 'Sair da demonstração' : 'Sair da conta' }}
+                    </button>
                   </div>
                 </div>
 
@@ -456,7 +490,7 @@
 
               <p v-else-if="ehCatador" class="alerta">
                 Contas de catador não agendam coletas.
-                <a href="#" @click.prevent="irPara('coletas')">Ver coletas pedidas</a>
+                <a href="#/coletas" @click.prevent="irPara('coletas')">Ver coletas pedidas</a>
               </p>
 
               <div v-else class="agendar-grade">
@@ -685,12 +719,22 @@
               </div>
               <p v-else-if="!ehCatador" class="alerta">
                 Esta tela é para catadores. Como morador, acompanhe suas coletas em
-                <a href="#" @click.prevent="irPara('agendamento')">Agendar</a>.
+                <a href="#/agendar" @click.prevent="irPara('agendamento')">Agendar</a>.
               </p>
 
               <template v-else>
                 <div aria-live="polite">
-                  <p class="retorno-acao" v-if="mensagemColetas">{{ mensagemColetas }}</p>
+                  <div class="retorno-acao" v-if="mensagemColetas" id="retorno-coletas" tabindex="-1">
+                    <p>{{ mensagemColetas }}</p>
+                    <button
+                      v-if="ultimaAcao"
+                      type="button"
+                      class="btn btn-pequeno btn-contorno"
+                      @click="desfazer"
+                    >
+                      Desfazer
+                    </button>
+                  </div>
                 </div>
                 <p class="erro" v-if="erroColetas" role="alert">{{ erroColetas }}</p>
 
@@ -746,6 +790,7 @@
                             min="0.1"
                             step="0.1"
                             v-model="pesos[ag.id]"
+                            @input="pesosAConfirmar[ag.id] = null"
                             :aria-invalid="errosPeso[ag.id] ? 'true' : null"
                             :aria-describedby="errosPeso[ag.id] ? 'erro-peso-' + ag.id : null"
                           />
@@ -755,6 +800,37 @@
                         </div>
                         <button type="submit" class="btn btn-primario">Registrar peso</button>
                       </form>
+                      <div
+                        v-if="pesosAConfirmar[ag.id]"
+                        class="confirmar-peso"
+                        :id="'confirmar-peso-' + ag.id"
+                        tabindex="-1"
+                        role="alert"
+                      >
+                        <p>
+                          Você digitou <strong>{{ pesosAConfirmar[ag.id] }} kg</strong>, e o morador estimou
+                          {{ ag.quantidade }} kg. O peso está certo?
+                        </p>
+                        <div class="acoes-linha">
+                          <button
+                            type="button"
+                            class="btn btn-primario btn-pequeno"
+                            @click="registrar(ag, true)"
+                          >
+                            Sim, registrar {{ pesosAConfirmar[ag.id] }} kg
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-contorno btn-pequeno"
+                            @click="corrigirPeso(ag)"
+                          >
+                            Corrigir
+                          </button>
+                        </div>
+                      </div>
+                      <button type="button" class="btn btn-discreto btn-pequeno" @click="desistir(ag)">
+                        Desistir desta coleta
+                      </button>
                     </li>
                   </ul>
                 </section>
@@ -821,7 +897,9 @@
                     >
                       <span class="ponto" aria-hidden="true"></span>
                       <span class="compacta-texto">
-                        <strong>{{ ag.material }}, {{ ag.pesoReal }} kg</strong>
+                        <strong
+                          >{{ ag.material }}, <span class="sem-quebra">{{ ag.pesoReal }} kg</span></strong
+                        >
                         <span>{{ formatarData(ag.data) }}, {{ ag.bairro || 'bairro não informado' }}</span>
                       </span>
                       <span class="situacao" data-situacao="concluida">Concluída</span>
@@ -942,7 +1020,7 @@
                 </table>
                 <p v-else class="lista-vazia">
                   Nenhuma coleta registrada ainda.
-                  <a href="#" @click.prevent="irPara('agendamento')">Agende a primeira.</a>
+                  <a href="#/agendar" @click.prevent="irPara('agendamento')">Agende a primeira.</a>
                 </p>
               </section>
             </section>

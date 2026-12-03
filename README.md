@@ -86,7 +86,16 @@ No celular a navegação fica em uma barra inferior, ao alcance do polegar; no c
 O painel soma 278 kg de dados de exemplo (definidos em `js/app.js`) ao peso registrado nas coletas concluídas no navegador. Coletas apenas agendadas ou aceitas aparecem no histórico, mas não entram no total. A interface informa isso na própria tela.
 
 **Falha ao salvar.**
-Se o navegador recusar a gravação (armazenamento cheio ou bloqueado), a tela avisa, o botão volta ao normal e o que foi digitado continua no formulário para uma nova tentativa.
+Se o navegador recusar a gravação (armazenamento cheio ou bloqueado), a tela avisa, o foco vai para a mensagem, o botão volta ao normal e o que foi digitado continua no formulário para uma nova tentativa.
+
+**Endereço por tela.**
+Cada tela tem endereço próprio por hash (`#/agendar`, `#/coletas`, `#/painel`, `#/conta`), o que funciona no GitHub Pages sem configuração de servidor. O título da aba muda junto, recarregar mantém a tela e o botão Voltar do navegador volta à tela anterior.
+
+**Proteções para o catador.**
+Depois de aceitar ou desistir de uma coleta, o botão **Desfazer** fica disponível por 10 segundos, e cada coleta aceita tem **Desistir desta coleta**, que a devolve para Pedidos abertos. Se o peso registrado for mais de 3 vezes maior ou menor que um terço da estimativa, o app pede confirmação antes de concluir, porque esse número vai para o painel público.
+
+**Demonstração para portfólio.**
+Na página inicial, **Explorar como morador** e **Explorar como catador** abrem o app com perfis e pedidos fictícios, sem pedir e-mail nem endereço. Esses dados ficam em chaves próprias do navegador (`ecocoleta_demo_*`), criados uma única vez: alternar perfis e recarregar mantém o que foi feito, e sair da demonstração devolve a sessão real com as contas e coletas reais intactas.
 
 ## Estrutura de pastas
 
@@ -178,13 +187,13 @@ Sem `DATABASE_URL` definida, `npm run test:db` pula os testes (não quebra a exe
 
 ### O que o pipeline de CI (`.github/workflows/ci.yml`) faz a cada push/PR
 
-| Job                       | O que valida                                                                                                                                                                                                   |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lint-e-testes-unitarios` | ESLint, Prettier e os 27 testes unitários de `js/logica.js`                                                                                                                                                    |
-| `teste-ponta-a-ponta`     | Playwright em celular e desktop: catador aceita e registra o peso, falha ao salvar não trava o formulário, painel sem dados pessoais                                                                           |
-| `teste-integracao-banco`  | Sobe um PostgreSQL real (service container), aplica `schema.sql` e roda os 5 testes de integração contra as constraints reais (`chk_data_nao_passada`, `chk_cooperativa_somente_catador`, `quantidade_kg > 0`) |
-| `varredura-de-segredos`   | Gitleaks — detecta credenciais commitadas por engano                                                                                                                                                           |
-| `analise-estatica-codeql` | CodeQL (gratuito em repositório público) — vulnerabilidades de JavaScript                                                                                                                                      |
+| Job                       | O que valida                                                                                                                                                                                                                                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lint-e-testes-unitarios` | ESLint, Prettier e os 38 testes unitários de `js/logica.js`                                                                                                                                                                                                                                                                  |
+| `teste-ponta-a-ponta`     | Playwright em 360 e 1366 px com `@axe-core/playwright`: perfil pela origem, teclado nos grupos de opções, falha ao salvar, aceite com desfazer e desistência, conferência de peso, rotas e Voltar, demonstração sem tocar nos dados reais, painel sem dados pessoais e zero violações de acessibilidade nas telas principais |
+| `teste-integracao-banco`  | Sobe um PostgreSQL real (service container), aplica `schema.sql` e roda os 5 testes de integração contra as constraints reais (`chk_data_nao_passada`, `chk_cooperativa_somente_catador`, `quantidade_kg > 0`)                                                                                                               |
+| `varredura-de-segredos`   | Gitleaks — detecta credenciais commitadas por engano                                                                                                                                                                                                                                                                         |
+| `analise-estatica-codeql` | CodeQL (gratuito em repositório público) — vulnerabilidades de JavaScript                                                                                                                                                                                                                                                    |
 
 ### O que o pipeline de CD (`.github/workflows/cd.yml`) faz a cada push em `main`
 

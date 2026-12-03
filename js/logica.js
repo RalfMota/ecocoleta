@@ -159,3 +159,117 @@ export function formatarDataCurta(iso) {
     new Date(ano, mes - 1, dia)
   );
 }
+
+// Desistência ou desfazer do aceite: a coleta volta a ser um pedido aberto.
+export function devolverColeta(ag, catadorId) {
+  if (ag.status !== "aceita" || ag.catadorId !== catadorId) {
+    throw new Error("Só o catador que aceitou pode desistir desta coleta.");
+  }
+  // eslint-disable-next-line no-unused-vars
+  const { catadorId: _c, nomeCatador: _n, cooperativa: _o, ...resto } = ag;
+  return { ...resto, status: "agendada" };
+}
+
+// Peso muito longe da estimativa (mais de 3 vezes ou menos de um terço)
+// costuma ser erro de digitação: pede confirmação antes de concluir.
+export function pesoForaDoEsperado(peso, estimado) {
+  const p = Number(peso);
+  const e = Number(estimado);
+  if (!Number.isFinite(p) || !Number.isFinite(e) || e <= 0) return false;
+  return p > e * 3 || p < e / 3;
+}
+
+// ---------- Rotas por tela (hash, para funcionar no GitHub Pages) ----------
+
+export const ROTAS = {
+  home: "#/",
+  conta: "#/conta",
+  agendamento: "#/agendar",
+  coletas: "#/coletas",
+  painel: "#/painel",
+};
+
+const TITULOS = {
+  home: "EcoColeta Solidária: agende a coleta do seu reciclável em Campo Grande",
+  conta: "Entrar ou criar conta | EcoColeta Solidária",
+  agendamento: "Agendar coleta | EcoColeta Solidária",
+  coletas: "Coletas pedidas | EcoColeta Solidária",
+  painel: "Painel de impacto | EcoColeta Solidária",
+};
+
+// Devolve a tela de um hash, ou null quando o hash não é uma rota
+// (por exemplo, "#conteudo" do link de pular para o conteúdo).
+export function telaDaRota(hash) {
+  if (!hash || hash === "#" || hash === "#/") return hash ? "home" : null;
+  const tela = Object.keys(ROTAS).find((t) => ROTAS[t] === hash);
+  return tela || null;
+}
+
+export function tituloDaTela(tela) {
+  return TITULOS[tela] || TITULOS.home;
+}
+
+// ---------- Modo demonstração (portfólio) ----------
+// Perfis e pedidos fictícios com ids fixos: criados uma única vez e
+// guardados em chaves próprias, sem tocar nas contas reais do navegador.
+
+export const DEMO_MORADOR = {
+  id: "demo-morador",
+  nome: "Ana Lima (demonstração)",
+  email: "ana@exemplo.invalid",
+  perfil: "morador",
+  bairro: "Amambaí",
+};
+
+export const DEMO_CATADOR = {
+  id: "demo-catador",
+  nome: "José Souza (demonstração)",
+  email: "jose@exemplo.invalid",
+  perfil: "catador",
+  cooperativa: "Cooperativa de exemplo",
+};
+
+export function criarDadosDemonstracao() {
+  return [
+    {
+      id: "demo-1",
+      usuarioId: DEMO_MORADOR.id,
+      nomeUsuario: DEMO_MORADOR.nome,
+      endereco: "Rua de Exemplo, 100",
+      bairro: "Amambaí",
+      data: "2030-05-10",
+      horario: "09:30",
+      material: "Plástico",
+      quantidade: 12,
+      status: "agendada",
+    },
+    {
+      id: "demo-2",
+      usuarioId: "demo-vizinho",
+      nomeUsuario: "Carla Dias (demonstração)",
+      endereco: "Avenida Fictícia, 250",
+      bairro: "Tiradentes",
+      data: "2030-05-11",
+      horario: "14:00",
+      material: "Vidro",
+      quantidade: 6,
+      status: "agendada",
+    },
+    {
+      id: "demo-3",
+      usuarioId: "demo-vizinho",
+      nomeUsuario: "Carla Dias (demonstração)",
+      endereco: "Avenida Fictícia, 250",
+      bairro: "Tiradentes",
+      data: "2030-04-20",
+      horario: "08:00",
+      material: "Papel e papelão",
+      quantidade: 20,
+      status: "concluida",
+      pesoReal: 22,
+      catadorId: DEMO_CATADOR.id,
+      nomeCatador: DEMO_CATADOR.nome,
+      cooperativa: DEMO_CATADOR.cooperativa,
+    },
+  ];
+}

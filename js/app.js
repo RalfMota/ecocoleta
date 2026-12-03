@@ -16,13 +16,34 @@ import {
   registrarPeso,
   listarColetasConcluidas,
   paraPainelPublico,
+  devolverColeta,
+  pesoForaDoEsperado,
+  ROTAS,
+  telaDaRota,
+  tituloDaTela,
+  criarDadosDemonstracao,
+  DEMO_MORADOR,
+  DEMO_CATADOR,
 } from "./logica.js";
 
 const { createApp, nextTick } = Vue;
 
-const CHAVE_USUARIOS = "ecocoleta_usuarios";
-const CHAVE_SESSAO = "ecocoleta_sessao";
-const CHAVE_AGENDAMENTOS = "ecocoleta_agendamentos";
+// Contas e coletas reais ficam em ecocoleta_*; a demonstração usa
+// ecocoleta_demo_*, então entrar e sair dela nunca mexe nos dados reais.
+// O modo atual fica na sessão da aba: recarregar mantém a demonstração.
+const CHAVE_MODO_DEMO = "ecocoleta_modo_demo";
+
+function chaveDe(nome, demo) {
+  return (demo ? "ecocoleta_demo_" : "ecocoleta_") + nome;
+}
+
+function demoAtiva() {
+  try {
+    return sessionStorage.getItem(CHAVE_MODO_DEMO) === "1";
+  } catch {
+    return false;
+  }
+}
 
 function carregar(chave, padrao) {
   try {
@@ -89,13 +110,15 @@ function temaInicial() {
 
 const app = createApp({
   data() {
+    const demo = demoAtiva();
     return {
-      view: "home",
+      view: telaDaRota(window.location.hash) || "home",
       tema: temaInicial(),
+      modoDemo: demo,
 
-      usuarios: carregar(CHAVE_USUARIOS, []),
-      usuarioAtual: carregar(CHAVE_SESSAO, null),
-      agendamentos: carregar(CHAVE_AGENDAMENTOS, []).map(normalizarAgendamento),
+      usuarios: carregar(chaveDe("usuarios", demo), []),
+      usuarioAtual: carregar(chaveDe("sessao", demo), null),
+      agendamentos: carregar(chaveDe("agendamentos", demo), []).map(normalizarAgendamento),
 
       perfilForm: "morador",
       formConta: { nome: "", email: "", cooperativa: "", bairro: "" },
@@ -115,6 +138,10 @@ const app = createApp({
       erroColetas: "",
       pesos: {},
       errosPeso: {},
+      pesosAConfirmar: {},
+      // Última ação desfazível na tela do catador: { tipo: "aceite" | "desistencia", id }
+      ultimaAcao: null,
+      temporizadorDesfazer: null,
       situacoes: SITUACOES,
       parteAtiva: null,
       dicaX: 0,
@@ -260,9 +287,27 @@ const app = createApp({
     },
   },
 
+  mounted() {
+    document.title = tituloDaTela(this.view);
+    // Voltar e avançar do navegador trocam de tela. Âncoras que não são rotas
+    // (o link de pular para o conteúdo) são ignoradas.
+    window.addEventListener("popstate", () => {
+      const tela = window.location.hash ? telaDaRota(window.location.hash) : "home";
+      if (tela) this.irPara(tela, { historico: false });
+    });
+  },
+
   methods: {
-    irPara(destino) {
+    chave(nome) {
+      return chaveDe(nome, this.modoDemo);
+    },
+
+    irPara(destino, { historico = true } = {}) {
       this.view = destino;
+      document.title = tituloDaTela(destino);
+      if (historico && window.location.hash !== ROTAS[destino]) {
+        window.history.pushState({ tela: destino }, "", ROTAS[destino]);
+      }
       this.mensagemConta = "";
       this.mensagemAgenda = "";
       this.erroAgenda = "";
@@ -303,6 +348,11 @@ const app = createApp({
       const caixa = bloco.getBoundingClientRect();
       this.parteAtiva = material;
       this.dicaX = caixa.left - barra.left + caixa.width / 2;
+    },
+
+    corrigirPeso(ag) {
+      this.pesosAConfirmar = { ...this.pesosAConfirmar, [ag.id]: null };
+      this.focar(`peso-${ag.id}`);
     },
 
     mostrarCartao(idElemento) {
@@ -370,7 +420,7 @@ const app = createApp({
 
     // Grava a lista inteira antes de trocá-la na tela: se falhar, nada muda.
     persistirAgendamentos(lista) {
-      if (!salvar(CHAVE_AGENDAMENTOS, lista)) return false;
+      if (!salvar(this.chave("agendamentos"), lista)) return false;
       this.agendamentos = lista;
       return true;
     },
@@ -399,7 +449,10 @@ const app = createApp({
       }
 
       const usuarios = novaConta ? [...this.usuarios, usuario] : this.usuarios;
-      if ((novaConta && !salvar(CHAVE_USUARIOS, usuarios)) || !salvar(CHAVE_SESSAO, usuario)) {
+      if (
+        (novaConta && !salvar(this.chave("usuarios"), usuarios)) ||
+        !salvar(this.chave("sessao"), usuario)
+      ) {
         this.erroConta = ERRO_SALVAR + " Seus dados continuam no formulário: tente de novo.";
         this.enviandoConta = false;
         this.focar("erro-conta");
@@ -419,9 +472,74 @@ const app = createApp({
     },
 
     sair() {
+      if (this.modoDemo) {
+        this.sairDaDemonstracao();
+        return;
+      }
       this.usuarioAtual = null;
-      localStorage.removeItem(CHAVE_SESSAO);
+      try {
+        localStorage.removeItem(this.chave("sessao"));
+      } catch (erro) {
+        console.error("Falha ao encerrar a sessão", erro);
+      }
       this.irPara("home");
+    },
+
+    // ---------- Demonstração para portfólio ----------
+
+    // Entra (ou volta) na demonstração com o perfil pedido. Os dados fictícios
+    // são criados só na primeira vez; depois, as mudanças feitas continuam lá.
+    explorarComo(perfil) {
+      try {
+        sessionStorage.setItem(CHAVE_MODO_DEMO, "1");
+      } catch (erro) {
+        console.error("Falha ao marcar a demonstração", erro);
+      }
+      this.modoDemo = true;
+      if (!carregar(this.chave("agendamentos"), null)) {
+        salvar(this.chave("agendamentos"), criarDadosDemonstracao());
+        salvar(this.chave("usuarios"), [DEMO_MORADOR, DEMO_CATADOR]);
+      }
+      const usuario = perfil === "catador" ? DEMO_CATADOR : DEMO_MORADOR;
+      salvar(this.chave("sessao"), usuario);
+      this.usuarios = carregar(this.chave("usuarios"), [DEMO_MORADOR, DEMO_CATADOR]);
+      this.agendamentos = carregar(this.chave("agendamentos"), []).map(normalizarAgendamento);
+      this.usuarioAtual = usuario;
+      this.limparFormularios(usuario);
+      this.irPara(perfil === "catador" ? "coletas" : "agendamento");
+    },
+
+    alternarPerfilDemo() {
+      this.explorarComo(this.ehCatador ? "morador" : "catador");
+    },
+
+    sairDaDemonstracao() {
+      try {
+        sessionStorage.removeItem(CHAVE_MODO_DEMO);
+      } catch (erro) {
+        console.error("Falha ao sair da demonstração", erro);
+      }
+      this.modoDemo = false;
+      this.usuarios = carregar(this.chave("usuarios"), []);
+      this.usuarioAtual = carregar(this.chave("sessao"), null);
+      this.agendamentos = carregar(this.chave("agendamentos"), []).map(normalizarAgendamento);
+      this.limparFormularios(this.usuarioAtual);
+      this.irPara("home");
+    },
+
+    limparFormularios(usuario) {
+      this.formAgenda = {
+        data: "",
+        horario: "",
+        endereco: "",
+        bairro: (usuario && usuario.bairro) || "",
+        material: "",
+        quantidade: null,
+      };
+      this.pesos = {};
+      this.errosPeso = {};
+      this.pesosAConfirmar = {};
+      this.ultimaAcao = null;
     },
 
     agendarColeta() {
@@ -480,12 +598,70 @@ const app = createApp({
         return;
       }
       this.novoId = atualizado.id;
-      this.mensagemColetas = `Coleta aceita. O endereço completo está em Aceitas por você.`;
-      // O cartão muda de grupo: leva a pessoa até ele e já deixa o campo de peso pronto.
+      this.mensagemColetas = "Coleta aceita. O endereço completo está em Aceitas por você.";
+      this.oferecerDesfazer("aceite", atualizado.id);
+      // O cartão muda de grupo: leva a pessoa até ele.
       this.mostrarCartao(`coleta-${atualizado.id}`);
     },
 
-    registrar(ag) {
+    // Desistir de uma coleta aceita: ela volta para Pedidos abertos.
+    desistir(ag) {
+      this.mensagemColetas = "";
+      this.erroColetas = "";
+      let devolvida;
+      try {
+        devolvida = devolverColeta(ag, this.usuarioAtual.id);
+      } catch (erro) {
+        this.erroColetas = erro.message;
+        return;
+      }
+      if (!this.persistirAgendamentos(this.substituirAgendamento(devolvida))) {
+        this.erroColetas = ERRO_SALVAR + " A coleta continua aceita por você: tente de novo.";
+        return;
+      }
+      this.mensagemColetas = "Você desistiu da coleta. Ela voltou para Pedidos abertos.";
+      this.oferecerDesfazer("desistencia", devolvida.id);
+      this.focar("retorno-coletas");
+    },
+
+    // O Desfazer fica disponível por 10 segundos depois de aceitar ou desistir.
+    oferecerDesfazer(tipo, id) {
+      clearTimeout(this.temporizadorDesfazer);
+      this.ultimaAcao = { tipo, id };
+      this.temporizadorDesfazer = setTimeout(() => {
+        this.ultimaAcao = null;
+      }, 10000);
+    },
+
+    desfazer() {
+      const acao = this.ultimaAcao;
+      if (!acao) return;
+      clearTimeout(this.temporizadorDesfazer);
+      this.ultimaAcao = null;
+      const ag = this.agendamentos.find((item) => item.id === acao.id);
+      if (!ag) return;
+      let atualizado;
+      try {
+        atualizado =
+          acao.tipo === "aceite"
+            ? devolverColeta(ag, this.usuarioAtual.id)
+            : aceitarColeta(ag, this.usuarioAtual);
+      } catch (erro) {
+        this.erroColetas = erro.message;
+        return;
+      }
+      if (!this.persistirAgendamentos(this.substituirAgendamento(atualizado))) {
+        this.erroColetas = ERRO_SALVAR + " Tente desfazer de novo.";
+        return;
+      }
+      this.mensagemColetas =
+        acao.tipo === "aceite"
+          ? "Aceite desfeito. A coleta voltou para Pedidos abertos."
+          : "Desistência desfeita. A coleta continua aceita por você.";
+      this.focar("retorno-coletas");
+    },
+
+    registrar(ag, confirmado = false) {
       this.mensagemColetas = "";
       this.erroColetas = "";
       const valor = this.pesos[ag.id];
@@ -500,6 +676,14 @@ const app = createApp({
       }
       this.errosPeso = { ...this.errosPeso, [ag.id]: "" };
 
+      // Peso muito diferente da estimativa: confirma antes de virar número público.
+      if (!confirmado && pesoForaDoEsperado(valor, ag.quantidade)) {
+        this.pesosAConfirmar = { ...this.pesosAConfirmar, [ag.id]: Number(valor) };
+        this.focar(`confirmar-peso-${ag.id}`);
+        return;
+      }
+      this.pesosAConfirmar = { ...this.pesosAConfirmar, [ag.id]: null };
+
       let atualizado;
       try {
         atualizado = registrarPeso(ag, this.usuarioAtual.id, valor);
@@ -512,6 +696,7 @@ const app = createApp({
         return;
       }
       this.novoId = atualizado.id;
+      this.ultimaAcao = null;
       this.mensagemColetas = `Peso registrado: ${atualizado.pesoReal} kg. A coleta foi concluída.`;
       this.mostrarCartao(`coleta-${atualizado.id}`);
     },

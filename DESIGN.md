@@ -369,6 +369,17 @@ Pílula com ponto e texto: Agendada (cinza), Aceita (azul), Concluída (menta e 
 
 SVG de corpo e tampa na cor do material, frisos brancos translúcidos e ícone do material. A tampa gira 22° ao passar o mouse, focar ou escolher o material.
 
+### Desfazer, desistir e conferência de peso
+
+- **Desfazer:** botão pequeno de contorno dentro da mensagem de retorno (menta) por 10 s depois de aceitar ou desistir.
+- **Desistir desta coleta:** botão discreto (texto sublinhado em `tinta-suave`, sem fundo) no pé do cartão aceito; ação secundária, nunca na cor de ação.
+- **Conferência de peso:** caixa de aviso (`aviso-fundo` e `aviso-borda`) dentro do cartão, com o peso digitado em negrito, a estimativa do morador e dois botões pequenos: **Sim, registrar X kg** (ação) e **Corrigir** (contorno).
+
+### Demonstração
+
+- **Entrada:** seção "Só quer conhecer?" logo abaixo do hero, entre filetes de 1 px, com **Explorar como morador** e **Explorar como catador** em botões de contorno.
+- **Faixa:** durante a demonstração, uma faixa em `aviso-fundo` sob o topo diz que os dados são fictícios e oferece **Ver como catador/morador** e **Sair da demonstração**. Perfis e pedidos fictícios levam "(demonstração)" no nome.
+
 ### Listas de etapas (Como funciona)
 
 Sem caixas: cada lista tem um título verde sobre um filete de 2 px na cor de ação, etapas numeradas em círculos menta e separadores de 1 px em `linha`. Superfícies elevadas ficam para o que se toca (materiais, cartões de pedido, formulários).

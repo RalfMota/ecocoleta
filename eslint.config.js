@@ -11,6 +11,7 @@ export default [
         window: "readonly",
         document: "readonly",
         localStorage: "readonly",
+        sessionStorage: "readonly",
         crypto: "readonly",
         console: "readonly",
         Vue: "readonly",
