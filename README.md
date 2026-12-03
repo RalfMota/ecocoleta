@@ -12,9 +12,9 @@ Plataforma web para gestão de coleta seletiva e inclusão socioambiental em Cam
 
 A coleta seletiva depende de duas pontas que hoje se encontram com dificuldade: moradores que querem separar e destinar bem o lixo reciclável, e catadores e cooperativas que dependem desse material para gerar renda. A EcoColeta Solidária é o canal que organiza esse encontro:
 
-- o **morador** cria uma conta, agenda o recolhimento (data, horário, endereço, material e quantidade) e acompanha o resultado;
-- o **catador** se cadastra com perfil próprio, informando a cooperativa ou associação a que pertence;
-- um **painel de impacto** mostra, em quilos, quanto já foi reciclado e por tipo de material.
+- o **morador** cria uma conta, agenda a coleta (data, horário, endereço, bairro, material e quantidade estimada) e acompanha a situação: Agendada, Aceita ou Concluída;
+- o **catador** se cadastra informando a cooperativa ou associação, vê os pedidos abertos só com o bairro, aceita os que pode buscar (o endereço completo aparece depois do aceite) e registra o peso real na coleta;
+- um **painel de impacto** público mostra, em quilos, quanto já foi reciclado e por tipo de material, sem nome nem endereço de ninguém.
 
 O projeto é o fio condutor das atividades do curso: a cada etapa, uma nova camada técnica foi acrescentada à mesma aplicação.
 
@@ -43,6 +43,7 @@ O que existe de fato neste repositório:
 | RF01      | Cadastro/login com perfis distintos (Morador e Catador)         | tela "Entrar ou criar conta"                                 |
 | RF02      | Agendamento de recolhimento (data, horário, endereço, material) | tela "Agendar coleta"                                        |
 | RF03      | Painel com volume total reciclado e histórico de coletas        | tela "Painel"                                                |
+| —         | Catador aceita a coleta e registra o peso                       | tela "Coletas pedidas" (perfil catador)                      |
 | RNF01     | Interface 100% responsiva (mobile-first)                        | `css/style.css`, breakpoints em 640px/768px/960px            |
 | RNF02     | Tempo de resposta abaixo de 2s                                  | aplicação 100% client-side, sem chamadas de rede bloqueantes |
 
@@ -82,7 +83,10 @@ As cores dos materiais seguem o padrão da coleta seletiva brasileira (Resoluç�
 No celular a navegação fica em uma barra inferior, ao alcance do polegar; no computador volta para o topo. A tabela do histórico vira uma lista de blocos em telas estreitas e todos os alvos de toque têm pelo menos 44px. As animações têm função: a entrada das lixeiras acontece uma vez, a tampa abre ao passar o mouse ou focar, o resumo do agendamento se atualiza enquanto o formulário é preenchido e o gráfico cresce quando entra na tela. Quem prefere movimento reduzido (`prefers-reduced-motion`) não vê animações.
 
 **Dados de demonstração.**
-O painel soma 278 kg de dados de exemplo (definidos em `js/app.js`) às coletas agendadas no navegador. A interface informa isso na própria tela.
+O painel soma 278 kg de dados de exemplo (definidos em `js/app.js`) ao peso registrado nas coletas concluídas no navegador. Coletas apenas agendadas ou aceitas aparecem no histórico, mas não entram no total. A interface informa isso na própria tela.
+
+**Falha ao salvar.**
+Se o navegador recusar a gravação (armazenamento cheio ou bloqueado), a tela avisa, o botão volta ao normal e o que foi digitado continua no formulário para uma nova tentativa.
 
 ## Estrutura de pastas
 
@@ -106,7 +110,8 @@ ecocoleta/
 │   └── er-diagram.png      # diagrama entidade-relacionamento
 ├── tests/                  # testes automatizados (Vitest)
 │   ├── logica.test.js      # testes unitários
-│   └── db.integration.test.js  # testes de integração contra PostgreSQL
+│   ├── db.integration.test.js  # testes de integração contra PostgreSQL
+│   └── e2e/fase1.e2e.mjs   # teste de ponta a ponta (Playwright) dos fluxos de morador e catador
 ├── .github/workflows/      # pipelines de CI e CD (GitHub Actions)
 ├── Dockerfile              # imagem Nginx que serve o site estático
 ├── package.json            # scripts de teste/lint e dependências de desenvolvimento
@@ -152,6 +157,14 @@ npm run format        # Prettier (--check)
 npm test              # testes unitários (Vitest) — js/logica.js
 ```
 
+O teste de ponta a ponta abre o site num Chromium real, em 360 px e 1366 px:
+
+```bash
+npx playwright install chromium
+python3 -m http.server 8099 &
+BASE_URL=http://localhost:8099/ npm run test:e2e
+```
+
 O teste de integração com o banco precisa de um PostgreSQL acessível. Localmente:
 
 ```bash
@@ -167,7 +180,8 @@ Sem `DATABASE_URL` definida, `npm run test:db` pula os testes (não quebra a exe
 
 | Job                       | O que valida                                                                                                                                                                                                   |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `lint-e-testes-unitarios` | ESLint, Prettier e os 12 testes unitários de `js/logica.js`                                                                                                                                                    |
+| `lint-e-testes-unitarios` | ESLint, Prettier e os 27 testes unitários de `js/logica.js`                                                                                                                                                    |
+| `teste-ponta-a-ponta`     | Playwright em celular e desktop: catador aceita e registra o peso, falha ao salvar não trava o formulário, painel sem dados pessoais                                                                           |
 | `teste-integracao-banco`  | Sobe um PostgreSQL real (service container), aplica `schema.sql` e roda os 5 testes de integração contra as constraints reais (`chk_data_nao_passada`, `chk_cooperativa_somente_catador`, `quantidade_kg > 0`) |
 | `varredura-de-segredos`   | Gitleaks — detecta credenciais commitadas por engano                                                                                                                                                           |
 | `analise-estatica-codeql` | CodeQL (gratuito em repositório público) — vulnerabilidades de JavaScript                                                                                                                                      |

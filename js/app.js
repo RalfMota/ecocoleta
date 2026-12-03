@@ -5,6 +5,15 @@ import {
   calcularVolumePorMaterial,
   calcularMaterialPrincipal,
   formatarData as formatarDataLogica,
+  SITUACOES,
+  normalizarAgendamento,
+  listarPedidosAbertos,
+  listarColetasDoCatador,
+  aceitarColeta,
+  validarPeso,
+  registrarPeso,
+  listarColetasConcluidas,
+  paraPainelPublico,
 } from "./logica.js";
 
 const { createApp, nextTick } = Vue;
@@ -23,9 +32,19 @@ function carregar(chave, padrao) {
   }
 }
 
+// Devolve false quando o navegador recusa a gravação (armazenamento cheio,
+// modo privado restrito). Quem chama decide como avisar a pessoa.
 function salvar(chave, valor) {
-  localStorage.setItem(chave, JSON.stringify(valor));
+  try {
+    localStorage.setItem(chave, JSON.stringify(valor));
+    return true;
+  } catch (erro) {
+    console.error("Falha ao salvar", chave, erro);
+    return false;
+  }
 }
+
+const ERRO_SALVAR = "Não foi possível salvar neste navegador. O armazenamento pode estar cheio ou bloqueado.";
 
 function reduzirMovimento() {
   return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -50,18 +69,26 @@ const app = createApp({
 
       usuarios: carregar(CHAVE_USUARIOS, []),
       usuarioAtual: carregar(CHAVE_SESSAO, null),
-      agendamentos: carregar(CHAVE_AGENDAMENTOS, []),
+      agendamentos: carregar(CHAVE_AGENDAMENTOS, []).map(normalizarAgendamento),
 
       perfilForm: "morador",
       formConta: { nome: "", email: "", cooperativa: "", bairro: "" },
       mensagemConta: "",
+      erroConta: "",
       enviandoConta: false,
 
-      formAgenda: { data: "", horario: "", endereco: "", material: "", quantidade: null },
+      formAgenda: { data: "", horario: "", endereco: "", bairro: "", material: "", quantidade: null },
       mensagemAgenda: "",
       erroAgenda: "",
       enviandoAgenda: false,
       novoId: null,
+
+      // Tela do catador
+      mensagemColetas: "",
+      erroColetas: "",
+      pesos: {},
+      errosPeso: {},
+      situacoes: SITUACOES,
 
       // Dados de demonstração que compõem o total do painel (rotulados na interface).
       materiaisExemplo: [
@@ -129,22 +156,53 @@ const app = createApp({
       return this.materiaisExemplo.reduce((soma, m) => soma + m.kg, 0);
     },
 
+    ehCatador() {
+      return !!this.usuarioAtual && this.usuarioAtual.perfil === "catador";
+    },
+
+    textoContaLogada() {
+      return this.ehCatador
+        ? "Veja os pedidos abertos e aceite os que pode buscar."
+        : "Já pode agendar coletas e acompanhar a situação de cada uma.";
+    },
+
+    coletasConcluidas() {
+      return listarColetasConcluidas(this.agendamentos);
+    },
+
+    // Volume reciclado = demonstração + peso registrado nas coletas concluídas.
     totalReciclado() {
-      return calcularTotalReciclado(this.agendamentos, this.materiaisExemplo);
+      return calcularTotalReciclado(this.coletasConcluidas, this.materiaisExemplo);
+    },
+
+    pedidosAbertos() {
+      return listarPedidosAbertos(this.agendamentos);
+    },
+
+    minhasAceitas() {
+      return listarColetasDoCatador(this.agendamentos, this.usuarioAtual && this.usuarioAtual.id, "aceita");
+    },
+
+    minhasConcluidas() {
+      return listarColetasDoCatador(
+        this.agendamentos,
+        this.usuarioAtual && this.usuarioAtual.id,
+        "concluida"
+      );
     },
 
     agendamentosDoUsuario() {
       return filtrarAgendamentosDoUsuario(this.agendamentos, this.usuarioAtual && this.usuarioAtual.id);
     },
 
-    agendamentosOrdenados() {
-      return ordenarAgendamentos(this.agendamentos);
+    historicoPublico() {
+      return ordenarAgendamentos(this.agendamentos).map(paraPainelPublico);
     },
 
-    // Mesma base do total: dados de demonstração + coletas agendadas.
+    // Mesma base do total: dados de demonstração + coletas concluídas.
     volumeExibido() {
       const base = this.materiaisExemplo.map((m) => ({ material: m.nome, quantidade: m.kg }));
-      return calcularVolumePorMaterial([...base, ...this.agendamentos]);
+      return calcularVolumePorMaterial([...base, ...this.coletasConcluidas]);
     },
 
     materialPrincipalExibido() {
@@ -165,7 +223,12 @@ const app = createApp({
       this.mensagemConta = "";
       this.mensagemAgenda = "";
       this.erroAgenda = "";
+      this.mensagemColetas = "";
+      this.erroColetas = "";
       this.novoId = null;
+      if (destino === "agendamento" && this.usuarioAtual && !this.formAgenda.bairro) {
+        this.formAgenda.bairro = this.usuarioAtual.bairro || "";
+      }
       window.scrollTo({ top: 0, behavior: reduzirMovimento() ? "auto" : "smooth" });
       nextTick(() => {
         const principal = document.getElementById("conteudo");
@@ -187,10 +250,32 @@ const app = createApp({
       return formatarDataLogica(iso);
     },
 
+    abrirCadastroCatador() {
+      this.perfilForm = "catador";
+      this.irPara("conta");
+    },
+
+    telaInicialDoPerfil() {
+      return this.ehCatador ? "coletas" : "agendamento";
+    },
+
+    // Grava a lista inteira antes de trocá-la na tela: se falhar, nada muda.
+    persistirAgendamentos(lista) {
+      if (!salvar(CHAVE_AGENDAMENTOS, lista)) return false;
+      this.agendamentos = lista;
+      return true;
+    },
+
+    substituirAgendamento(atualizado) {
+      return this.agendamentos.map((ag) => (ag.id === atualizado.id ? atualizado : ag));
+    },
+
     cadastrarOuEntrar() {
       this.enviandoConta = true;
       const email = this.formConta.email.toLowerCase();
       let usuario = this.usuarios.find((u) => u.email === email);
+
+      let novaConta = false;
 
       if (!usuario) {
         usuario = {
@@ -201,20 +286,25 @@ const app = createApp({
           cooperativa: this.formConta.cooperativa,
           bairro: this.formConta.bairro,
         };
-        this.usuarios.push(usuario);
-        salvar(CHAVE_USUARIOS, this.usuarios);
-        this.mensagemConta = "Conta criada com sucesso.";
-      } else {
-        this.mensagemConta = "Login realizado.";
+        novaConta = true;
       }
 
+      const usuarios = novaConta ? [...this.usuarios, usuario] : this.usuarios;
+      if ((novaConta && !salvar(CHAVE_USUARIOS, usuarios)) || !salvar(CHAVE_SESSAO, usuario)) {
+        this.erroConta = ERRO_SALVAR + " Seus dados continuam no formulário: tente de novo.";
+        this.enviandoConta = false;
+        return;
+      }
+
+      this.erroConta = "";
+      this.usuarios = usuarios;
+      this.mensagemConta = novaConta ? "Conta criada." : "Você entrou.";
       this.usuarioAtual = usuario;
-      salvar(CHAVE_SESSAO, usuario);
       this.formConta = { nome: "", email: "", cooperativa: "", bairro: "" };
 
       setTimeout(() => {
         this.enviandoConta = false;
-        this.irPara("agendamento");
+        this.irPara(this.telaInicialDoPerfil());
       }, 500);
     },
 
@@ -232,23 +322,82 @@ const app = createApp({
       }
 
       this.erroAgenda = "";
+      this.mensagemAgenda = "";
       this.enviandoAgenda = true;
       const novoAgendamento = {
         id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
         usuarioId: this.usuarioAtual.id,
         nomeUsuario: this.usuarioAtual.nome,
         ...this.formAgenda,
+        status: "agendada",
       };
 
       setTimeout(() => {
-        this.agendamentos.push(novoAgendamento);
-        salvar(CHAVE_AGENDAMENTOS, this.agendamentos);
+        this.enviandoAgenda = false;
+        if (!this.persistirAgendamentos([...this.agendamentos, novoAgendamento])) {
+          this.erroAgenda = ERRO_SALVAR + " Seus dados continuam no formulário: tente de novo.";
+          return;
+        }
 
         this.novoId = novoAgendamento.id;
-        this.mensagemAgenda = "Coleta agendada.";
-        this.formAgenda = { data: "", horario: "", endereco: "", material: "", quantidade: null };
-        this.enviandoAgenda = false;
+        this.mensagemAgenda = "Coleta agendada. Avisaremos aqui quando um catador aceitar.";
+        this.formAgenda = {
+          data: "",
+          horario: "",
+          endereco: "",
+          bairro: this.usuarioAtual.bairro || "",
+          material: "",
+          quantidade: null,
+        };
       }, 350);
+    },
+
+    aceitar(ag) {
+      this.mensagemColetas = "";
+      this.erroColetas = "";
+      let atualizado;
+      try {
+        atualizado = aceitarColeta(ag, this.usuarioAtual);
+      } catch (erro) {
+        this.erroColetas = erro.message;
+        return;
+      }
+      if (!this.persistirAgendamentos(this.substituirAgendamento(atualizado))) {
+        this.erroColetas = ERRO_SALVAR + " A coleta continua em Pedidos abertos: tente de novo.";
+        return;
+      }
+      this.novoId = atualizado.id;
+      this.mensagemColetas = `Coleta aceita. O endereço completo está em Aceitas por você.`;
+    },
+
+    registrar(ag) {
+      this.mensagemColetas = "";
+      this.erroColetas = "";
+      const valor = this.pesos[ag.id];
+      const erroCampo = validarPeso(valor);
+      if (erroCampo) {
+        this.errosPeso = { ...this.errosPeso, [ag.id]: erroCampo };
+        nextTick(() => {
+          const campo = document.getElementById(`peso-${ag.id}`);
+          if (campo) campo.focus();
+        });
+        return;
+      }
+      this.errosPeso = { ...this.errosPeso, [ag.id]: "" };
+
+      let atualizado;
+      try {
+        atualizado = registrarPeso(ag, this.usuarioAtual.id, valor);
+      } catch (erro) {
+        this.erroColetas = erro.message;
+        return;
+      }
+      if (!this.persistirAgendamentos(this.substituirAgendamento(atualizado))) {
+        this.erroColetas = ERRO_SALVAR + " O peso digitado continua no campo: tente de novo.";
+        return;
+      }
+      this.novoId = atualizado.id;
+      this.mensagemColetas = `Peso registrado: ${atualizado.pesoReal} kg. A coleta foi concluída.`;
     },
   },
 });

@@ -30,4 +30,19 @@ export default [
       },
     },
   },
+  {
+    // Teste de ponta a ponta: roda no Node, mas trechos dentro de page.evaluate rodam no navegador.
+    files: ["tests/e2e/**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: {
+        process: "readonly",
+        console: "readonly",
+        window: "readonly",
+        Storage: "readonly",
+        DOMException: "readonly",
+      },
+    },
+  },
 ];

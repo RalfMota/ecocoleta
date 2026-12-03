@@ -961,6 +961,159 @@ input::placeholder {
   }
 }
 
+/* ---------- Situação da coleta e tela do catador ---------- */
+
+/* A situação é sempre escrita; a cor só reforça. */
+.situacao {
+  display: inline-block;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--suave);
+  background: var(--branco);
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+.situacao[data-situacao="aceita"] {
+  color: #1a3f9e;
+}
+.situacao[data-situacao="concluida"] {
+  color: #0f5a2b;
+}
+.situacao[data-situacao="cancelada"] {
+  color: #8f1717;
+}
+
+.ag-situacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: var(--suave);
+}
+@media (min-width: 760px) {
+  .ag-situacao {
+    grid-column: 1 / -1;
+  }
+}
+
+.campo-dica {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--suave);
+}
+.campo-erro {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: #8f1717;
+}
+input[aria-invalid="true"] {
+  border-color: var(--vermelho);
+}
+
+.lista-vazia {
+  margin: 0;
+  padding: 1.1rem 0;
+  color: var(--suave);
+  border-top: 3px solid var(--tinta);
+}
+
+.retorno-acao {
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1rem;
+  font-weight: 650;
+  background: #dff3e6;
+  border: 1.5px solid var(--verde);
+  border-radius: var(--raio);
+}
+
+.coletas {
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+.coletas > .erro {
+  margin-bottom: 1.5rem;
+}
+.coletas-grupo {
+  margin-top: clamp(2.25rem, 5vw, 3rem);
+}
+.coletas-grupo h2 {
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+}
+
+.lista-coletas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 3px solid var(--tinta);
+}
+.lista-coletas li {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem 0 1rem 1rem;
+  border-bottom: 1.5px solid var(--linha);
+  border-left: 6px solid var(--c);
+}
+.lista-coletas li.novo {
+  animation: destaque 2.2s ease-out;
+}
+.coleta-info p {
+  margin: 0;
+}
+.coleta-titulo {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.coleta-endereco {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.coleta-morador,
+.coleta-bairro {
+  color: var(--suave);
+}
+.lista-coletas .situacao {
+  justify-self: start;
+}
+/* Rótulo em cima; campo e botão lado a lado; erro embaixo, na largura toda. */
+.coleta-peso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "rotulo rotulo"
+    "campo botao"
+    "erro erro";
+  gap: 0.4rem 0.6rem;
+}
+.coleta-peso .campo {
+  display: contents;
+}
+.coleta-peso label {
+  grid-area: rotulo;
+}
+.coleta-peso input {
+  grid-area: campo;
+}
+.coleta-peso .btn {
+  grid-area: botao;
+}
+.coleta-peso .campo-erro {
+  grid-area: erro;
+}
+@media (min-width: 760px) {
+  .lista-coletas li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .coleta-peso {
+    width: 22rem;
+  }
+}
+
 /* ---------- Painel ---------- */
 
 .numeros {
