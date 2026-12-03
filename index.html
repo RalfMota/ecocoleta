@@ -763,20 +763,58 @@
                 </div>
               </div>
 
-              <section class="cartao" aria-labelledby="titulo-volume">
-                <h2 id="titulo-volume" class="cartao-titulo">Volume por material</h2>
-                <div class="barras" v-visivel>
+              <section class="cartao volume" aria-labelledby="titulo-volume">
+                <div class="volume-cabecalho">
+                  <h2 id="titulo-volume" class="cartao-titulo">Volume por material</h2>
+                  <p class="volume-total">{{ totalReciclado }} kg no total</p>
+                </div>
+
+                <div class="composicao" v-visivel @pointerleave="parteAtiva = null">
+                  <ul class="composicao-barra" aria-label="Divisão do volume reciclado por material">
+                    <li
+                      v-for="(parte, i) in composicao"
+                      :key="parte.material"
+                      class="composicao-parte"
+                      :class="{ ativa: parte.material === parteAtiva }"
+                      :style="{ ...estiloMaterial(parte.material), flexGrow: parte.kg, '--i': i }"
+                      tabindex="0"
+                      :aria-label="parte.material + ': ' + parte.kg + ' kg, ' + parte.participacao + '% do total'"
+                      @pointerenter="ativarParte(parte.material, $event)"
+                      @focus="ativarParte(parte.material, $event)"
+                      @blur="parteAtiva = null"
+                    >
+                      <span v-if="parte.participacao >= 12" aria-hidden="true"
+                        >{{ parte.participacao }}%</span
+                      >
+                    </li>
+                  </ul>
                   <div
-                    class="barra"
-                    v-for="(item, i) in volumeExibido"
-                    :key="item.material"
-                    :style="{ ...estiloMaterial(item.material), '--p': item.percentual + '%', '--i': i }"
+                    v-if="dicaParte"
+                    class="composicao-dica"
+                    :style="{ left: dicaX + 'px' }"
+                    aria-hidden="true"
                   >
-                    <span class="barra-nome">{{ item.material }}</span>
-                    <div class="barra-trilho"><div class="barra-cheia"></div></div>
-                    <span class="barra-valor">{{ item.kg }} kg</span>
+                    <strong>{{ dicaParte.kg }} kg</strong>
+                    <span>{{ dicaParte.material }}, {{ dicaParte.participacao }}%</span>
                   </div>
                 </div>
+
+                <ul class="composicao-legenda">
+                  <li
+                    v-for="parte in composicao"
+                    :key="parte.material"
+                    :style="estiloMaterial(parte.material)"
+                  >
+                    <span class="legenda-icone" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" v-html="iconeMaterial(parte.material)"></svg>
+                    </span>
+                    <span class="legenda-nome">
+                      {{ parte.material }}
+                      <small v-if="parte.participacao < 12">{{ parte.participacao }}%</small>
+                    </span>
+                    <span class="legenda-valor">{{ parte.kg }} kg</span>
+                  </li>
+                </ul>
               </section>
 
               <section class="cartao" aria-labelledby="titulo-historico">

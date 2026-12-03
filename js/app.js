@@ -4,6 +4,7 @@ import {
   filtrarAgendamentosDoUsuario,
   calcularVolumePorMaterial,
   calcularMaterialPrincipal,
+  calcularParticipacao,
   formatarData as formatarDataLogica,
   SITUACOES,
   normalizarAgendamento,
@@ -88,6 +89,8 @@ const app = createApp({
       pesos: {},
       errosPeso: {},
       situacoes: SITUACOES,
+      parteAtiva: null,
+      dicaX: 0,
 
       // Dados de demonstração que compõem o total do painel (rotulados na interface).
       materiaisExemplo: [
@@ -108,7 +111,7 @@ const app = createApp({
         },
         {
           nome: "Plástico",
-          cor: "#d93434",
+          cor: "#d9363e",
           texto: "#ffffff",
           dica: "Garrafas, potes e embalagens",
           icone:
@@ -116,7 +119,7 @@ const app = createApp({
         },
         {
           nome: "Vidro",
-          cor: "#1f9254",
+          cor: "#0c8068",
           texto: "#ffffff",
           dica: "Garrafas, potes e frascos",
           icone:
@@ -124,7 +127,7 @@ const app = createApp({
         },
         {
           nome: "Metal",
-          cor: "#f2b705",
+          cor: "#b88a00",
           texto: "#13211c",
           dica: "Latas, tampas e fios",
           icone:
@@ -218,6 +221,14 @@ const app = createApp({
       return calcularVolumePorMaterial([...base, ...this.coletasConcluidas]);
     },
 
+    composicao() {
+      return calcularParticipacao(this.volumeExibido);
+    },
+
+    dicaParte() {
+      return this.composicao.find((p) => p.material === this.parteAtiva) || null;
+    },
+
     materialPrincipalExibido() {
       return calcularMaterialPrincipal(this.volumeExibido);
     },
@@ -245,6 +256,15 @@ const app = createApp({
     comecarPor(nomeMaterial) {
       this.formAgenda.material = nomeMaterial;
       this.irPara("agendamento");
+    },
+
+    // Dica da barra de composição: posiciona sobre o centro do bloco ativo.
+    ativarParte(material, evento) {
+      const bloco = evento.currentTarget;
+      const barra = bloco.parentElement.getBoundingClientRect();
+      const caixa = bloco.getBoundingClientRect();
+      this.parteAtiva = material;
+      this.dicaX = caixa.left - barra.left + caixa.width / 2;
     },
 
     mostrarCartao(idElemento) {

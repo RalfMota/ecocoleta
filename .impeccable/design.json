@@ -178,6 +178,13 @@
       "description": "Barra fixa no celular.",
       "html": "<nav class=\"ds-nav\"><a class=\"on\">Início</a><a>Agendar</a><a>Painel</a><a>Entrar</a></nav>",
       "css": ".ds-nav{display:grid;grid-template-columns:repeat(4,1fr);padding:8px;background:#fff;border-top:1px solid #dbe4df;font:600 .82rem 'Atkinson Hyperlegible Next',system-ui,sans-serif}.ds-nav a{padding:8px 4px;text-align:center;color:#4d5d56;border-radius:999px}.ds-nav a.on{color:#0b5545;font-weight:700;background:#e2f3ea}"
+    },
+    {
+      "name": "Volume por material",
+      "kind": "custom",
+      "description": "Barra segmentada com porcentagem impressa e legenda com quilos.",
+      "html": "<div class=\"ds-comp\"><span style=\"flex-grow:139;background:#2457d6\">45%</span><span style=\"flex-grow:96;background:#d9363e\">31%</span><span style=\"flex-grow:54;background:#0c8068\">17%</span><span style=\"flex-grow:14;background:#b88a00\"></span><span style=\"flex-grow:8;background:#66756e\"></span></div>",
+      "css": ".ds-comp{display:flex;gap:2px;height:28px;max-width:420px;font:700 .9rem 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#fff}.ds-comp span{flex-basis:0;min-width:12px;display:flex;align-items:center;padding-left:10px;border-radius:4px}.ds-comp span:hover{filter:brightness(1.12)}"
     }
   ],
   "narrative": {

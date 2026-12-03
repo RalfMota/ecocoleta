@@ -126,3 +126,26 @@ export function paraPainelPublico(ag) {
     status: ag.status,
   };
 }
+
+// Participação de cada material no total, do maior para o menor. As
+// porcentagens são inteiras e somam 100 (método dos maiores restos).
+export function calcularParticipacao(volumePorMaterial) {
+  const total = volumePorMaterial.reduce((soma, item) => soma + item.kg, 0);
+  if (!total) return [];
+  const partes = [...volumePorMaterial]
+    .sort((a, b) => b.kg - a.kg)
+    .map((item) => {
+      const exato = (item.kg / total) * 100;
+      return { material: item.material, kg: item.kg, participacao: Math.floor(exato), resto: exato % 1 };
+    });
+  let faltam = 100 - partes.reduce((soma, p) => soma + p.participacao, 0);
+  [...partes]
+    .sort((a, b) => b.resto - a.resto)
+    .forEach((p) => {
+      if (faltam > 0) {
+        p.participacao += 1;
+        faltam -= 1;
+      }
+    });
+  return partes.map(({ material, kg, participacao }) => ({ material, kg, participacao }));
+}

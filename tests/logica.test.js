@@ -14,6 +14,7 @@ import {
   registrarPeso,
   listarColetasConcluidas,
   paraPainelPublico,
+  calcularParticipacao,
 } from "../js/logica.js";
 
 const materiaisExemplo = [
@@ -251,5 +252,22 @@ describe("paraPainelPublico", () => {
 
   it("mostra a quantidade estimada enquanto a coleta não foi concluída", () => {
     expect(paraPainelPublico(pedido)).toMatchObject({ quantidade: 18, pesoConfirmado: false });
+  });
+});
+
+describe("calcularParticipacao", () => {
+  it("ordena do maior para o menor e as porcentagens somam 100", () => {
+    const partes = calcularParticipacao([
+      { material: "Vidro", kg: 54 },
+      { material: "Papel e papelão", kg: 139 },
+      { material: "Plástico", kg: 96 },
+    ]);
+    expect(partes.map((p) => p.material)).toEqual(["Papel e papelão", "Plástico", "Vidro"]);
+    expect(partes.map((p) => p.participacao)).toEqual([48, 33, 19]);
+    expect(partes.reduce((s, p) => s + p.participacao, 0)).toBe(100);
+  });
+
+  it("devolve lista vazia quando não há volume", () => {
+    expect(calcularParticipacao([])).toEqual([]);
   });
 });

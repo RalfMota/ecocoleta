@@ -15,14 +15,19 @@ colors:
   linha: "#dbe4df"
   trilho: "#e7eeea"
   material-papel: "#2457d6"
-  material-plastico: "#d93434"
-  material-vidro: "#1f9254"
-  material-metal: "#f2b705"
+  material-plastico: "#d9363e"
+  material-vidro: "#0c8068"
+  material-metal: "#b88a00"
   material-misto: "#66756e"
   situacao-aceita: "#1b4db3"
   situacao-aceita-fundo: "#e5edfc"
   erro: "#a11b1b"
   erro-fundo: "#fdecec"
+  erro-borda: "#f2b8b8"
+  erro-campo: "#c42020"
+  aviso-fundo: "#fff6dd"
+  aviso-borda: "#efd48a"
+  linha-forte: "#b9c7c0"
 typography:
   display:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
@@ -30,27 +35,36 @@ typography:
     fontWeight: 800
     lineHeight: 1.04
     letterSpacing: "-0.03em"
+  impacto:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "clamp(2.75rem, 8vw, 4rem)"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.03em"
+  numero-destaque:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "clamp(2.6rem, 6vw, 3.25rem)"
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: "-0.025em"
   headline:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "clamp(1.9rem, 5vw, 2.6rem)"
     fontWeight: 800
     lineHeight: 1.12
     letterSpacing: "-0.025em"
-  title:
+  numero-painel:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
-    fontSize: "1.45rem"
+    fontSize: "2.4rem"
+    fontWeight: 800
+    lineHeight: 1.05
+    letterSpacing: "-0.025em"
+    fontFeature: "tnum"
+  secao:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "clamp(1.55rem, 3.5vw, 2rem)"
     fontWeight: 800
     lineHeight: 1.12
-  body:
-    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 400
-    lineHeight: 1.55
-  label:
-    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
-    fontSize: "0.97rem"
-    fontWeight: 700
-    lineHeight: 1.3
   numero:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "1.85rem"
@@ -58,7 +72,64 @@ typography:
     lineHeight: 1.1
     letterSpacing: "-0.02em"
     fontFeature: "tnum"
+  numero-texto:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.6rem"
+    fontWeight: 800
+    lineHeight: 1.05
+  title:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.45rem"
+    fontWeight: 800
+    lineHeight: 1.12
+  cartao-titulo:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 800
+    lineHeight: 1.12
+  subtitulo:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.2rem"
+    fontWeight: 700
+    lineHeight: 1.3
+  lead:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.08rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  body:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  body-sm:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "0.97rem"
+    fontWeight: 700
+    lineHeight: 1.3
+  legenda:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "0.95rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  pequeno:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "0.9rem"
+    fontWeight: 700
+    lineHeight: 1.5
+  nav:
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
+    fontSize: "0.82rem"
+    fontWeight: 600
+    lineHeight: 1.3
 rounded:
+  bloco: "4px"
+  icone: "10px"
   campo: "12px"
   cartao: "16px"
   pilula: "999px"
@@ -151,11 +222,16 @@ Restrito: neutros esverdeados mais uma cor de marca, com as cores da coleta sele
 - **Fundo cinza-verde** (`fundo-cinza-verde`): fundo de todas as páginas.
 - **Superfície** (`superficie`): cartões, campos, topo e barra inferior.
 - **Tinta** (`tinta`), **tinta suave** (`tinta-suave`) e **tinta apagada** (`tinta-apagada`): texto principal, texto de apoio e valores vazios ou placeholders. Todas passam de 4,5:1 sobre branco.
-- **Linha** (`linha`) e **trilho** (`trilho`): bordas, divisores, trilho das barras, fundo do seletor de perfil e da situação "Agendada".
+- **Linha** (`linha`) e **trilho** (`trilho`): bordas, divisores, fundo do seletor de perfil e da situação "Agendada". **Linha forte** (`linha-forte`) é a borda do campo no hover.
+
+### Mensagens
+
+- **Aviso** (`aviso-fundo`, `aviso-borda`): pedido para entrar ou trocar de perfil.
+- **Erro** (`erro`, `erro-fundo`, `erro-borda`; `erro-campo` na borda do campo inválido): falha ao salvar e validação.
 
 ### Material
 
-- **Papel** (`material-papel`), **Plástico** (`material-plastico`), **Vidro** (`material-vidro`), **Metal** (`material-metal`), **Misto** (`material-misto`). Seguem a Resolução CONAMA 275/2001. Nos selos, o texto é a cor do material misturada com 55% de preto, e o fundo, a cor com 12% sobre branco.
+- **Papel** (`material-papel`), **Plástico** (`material-plastico`), **Vidro** (`material-vidro`), **Metal** (`material-metal`), **Misto** (`material-misto`). Partem da Resolução CONAMA 275/2001, com o verde do vidro puxado para o azul e o amarelo do metal escurecido para ocre: assim os quatro passam no validador de paleta (faixa de luminosidade, croma, separação para daltonismo e contraste de 3:1 com o fundo). O Misto é o cinza de "outros" e fica fora do conjunto validado. Texto dentro de um bloco de material: branco, exceto sobre Metal, onde é tinta. Nos selos, o texto é a cor do material misturada com 55% de preto, e o fundo, a cor com 12% sobre branco.
 
 ### Named Rules
 
@@ -239,6 +315,10 @@ Cantos suaves e consistentes: 12 px em campos, chips e mensagens; 16 px em cart�
 ### Cartão de pedido (signature)
 
 Selo de material (ícone + nome em pílula tingida) e situação escrita na mesma linha; quilos em número grande seguido de "estimados" ou "registrados"; data, horário e bairro em texto de apoio; endereço completo só para o catador que aceitou; ação em pílula verde de largura total ou formulário de peso (rótulo em cima, campo e botão lado a lado). Ao aceitar ou concluir, a página rola até o cartão, coloca o foco nele e um anel `folha` some em 2 s.
+
+### Volume por material
+
+Barra segmentada de 28 px, com uma parte por material, do maior para o menor, separadas por 2 px de fundo e com cantos de 4 px. A porcentagem fica impressa dentro do bloco quando ele tem 12% ou mais. Embaixo vem a legenda: ícone do material num quadrado da cor dele, nome e quilos; a porcentagem aparece ao lado do nome só quando não coube no bloco. Ao passar o mouse, tocar ou focar com o teclado, uma dica mostra quilos (em destaque), nome e porcentagem. Os blocos crescem da esquerda uma vez, ao entrar na tela.
 
 ### Situação
 
