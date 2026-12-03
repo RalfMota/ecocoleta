@@ -195,7 +195,8 @@
       "Verde-floresta como única cor de ação; menta para preenchimentos.",
       "Cores de material só em selos, ícones, lixeiras e barras.",
       "Botões, situações e navegação ativa em pílula; cartões com 16 px de raio.",
-      "Lixeira ilustrada que abre a tampa ao escolher o material."
+      "Lixeira ilustrada que abre a tampa ao escolher o material.",
+      "Modo escuro próprio (não invertido), pelo sistema ou pelo botão do topo."
     ],
     "rules": [
       {

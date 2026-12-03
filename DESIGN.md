@@ -28,6 +28,20 @@ colors:
   aviso-fundo: "#fff6dd"
   aviso-borda: "#efd48a"
   linha-forte: "#b9c7c0"
+  fundo-escuro: "#0f1714"
+  superficie-escuro: "#18231f"
+  tinta-escuro: "#e8efeb"
+  tinta-suave-escuro: "#a9b8b1"
+  linha-escuro: "#2b3833"
+  menta-escuro: "#133a2f"
+  acao-escuro: "#7dd3ad"
+  acao-texto-escuro: "#06231b"
+  hero-escuro: "#0e4a3d"
+  material-papel-escuro: "#5889e6"
+  material-plastico-escuro: "#e85f61"
+  material-vidro-escuro: "#00b0a2"
+  material-metal-escuro: "#ca8f12"
+  material-misto-escuro: "#8b9993"
 typography:
   display:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
@@ -232,6 +246,17 @@ Restrito: neutros esverdeados mais uma cor de marca, com as cores da coleta sele
 ### Material
 
 - **Papel** (`material-papel`), **Plástico** (`material-plastico`), **Vidro** (`material-vidro`), **Metal** (`material-metal`), **Misto** (`material-misto`). Partem da Resolução CONAMA 275/2001, com o verde do vidro puxado para o azul e o amarelo do metal escurecido para ocre: assim os quatro passam no validador de paleta (faixa de luminosidade, croma, separação para daltonismo e contraste de 3:1 com o fundo). O Misto é o cinza de "outros" e fica fora do conjunto validado. Texto dentro de um bloco de material: branco, exceto sobre Metal, onde é tinta. Nos selos, o texto é a cor do material misturada com 55% de preto, e o fundo, a cor com 12% sobre branco.
+
+### Modo escuro
+
+Segue a preferência do sistema (`prefers-color-scheme`), e o botão de sol e lua no topo troca à mão; a escolha fica salva no navegador e é aplicada antes da primeira pintura, sem piscar. Não é uma inversão: cada papel tem seu próprio valor escuro.
+
+- **Fundo** (`fundo-escuro`) e **superfície** (`superficie-escuro`): preto esverdeado e um degrau acima para cartões, topo e barra inferior.
+- **Tinta** (`tinta-escuro`, `tinta-suave-escuro`) e **linha** (`linha-escuro`): texto claro esverdeado e divisores discretos.
+- **Ação** (`acao-escuro` com `acao-texto-escuro`): o verde vira menta clara com texto verde-escuro, porque branco sobre verde médio não alcançaria contraste. Links e títulos de destaque usam o mesmo menta.
+- **Hero** (`hero-escuro`): o bloco continua verde, um pouco mais fundo, com o botão claro em cinza-menta.
+- **Materiais** (`material-*-escuro`): tons próprios validados contra a superfície escura (faixa de luminosidade, croma, daltonismo e contraste de 3:1), todos com texto escuro dentro dos blocos.
+- **Sombras** ficam mais densas e neutras; a separação vem principalmente do degrau entre fundo e superfície.
 
 ### Named Rules
 
