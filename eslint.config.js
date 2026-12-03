@@ -45,6 +45,7 @@ export default [
         DOMException: "readonly",
         document: "readonly",
         getComputedStyle: "readonly",
+        localStorage: "readonly",
       },
     },
   },
