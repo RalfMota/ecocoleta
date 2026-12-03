@@ -6,6 +6,15 @@ import {
   calcularVolumePorMaterial,
   calcularMaterialPrincipal,
   formatarData,
+  normalizarAgendamento,
+  listarPedidosAbertos,
+  listarColetasDoCatador,
+  aceitarColeta,
+  validarPeso,
+  registrarPeso,
+  listarColetasConcluidas,
+  paraPainelPublico,
+  calcularParticipacao,
 } from "../js/logica.js";
 
 const materiaisExemplo = [
@@ -109,5 +118,156 @@ describe("formatarData", () => {
   it("retorna string vazia quando a data não é informada", () => {
     expect(formatarData("")).toBe("");
     expect(formatarData(null)).toBe("");
+  });
+});
+
+// ---------- Ciclo de vida da coleta (fase 1) ----------
+
+const catador = { id: "c1", nome: "João Pereira", cooperativa: "Cooperativa Recicla CG" };
+const pedido = {
+  id: "a1",
+  usuarioId: "m1",
+  nomeUsuario: "Maria da Silva",
+  endereco: "Rua das Hortênsias, 120",
+  bairro: "Amambaí",
+  data: "2030-05-10",
+  horario: "09:30",
+  material: "Plástico",
+  quantidade: 18,
+  status: "agendada",
+};
+
+describe("normalizarAgendamento", () => {
+  it("dá situação agendada e bairro vazio a coletas salvas antes do ciclo de vida", () => {
+    expect(normalizarAgendamento({ id: "x" })).toEqual({ id: "x", status: "agendada", bairro: "" });
+  });
+
+  it("mantém a situação já registrada", () => {
+    expect(normalizarAgendamento({ status: "concluida" }).status).toBe("concluida");
+  });
+});
+
+describe("listarPedidosAbertos", () => {
+  it("lista só as agendadas, da data mais próxima para a mais distante", () => {
+    const lista = [
+      { id: "b", status: "agendada", data: "2030-06-01", horario: "08:00" },
+      { id: "c", status: "aceita", data: "2030-05-01", horario: "08:00" },
+      { id: "a", status: "agendada", data: "2030-05-20", horario: "10:00" },
+    ];
+    expect(listarPedidosAbertos(lista).map((ag) => ag.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("listarColetasDoCatador", () => {
+  it("filtra pelo catador e pela situação", () => {
+    const lista = [
+      { id: "1", catadorId: "c1", status: "aceita", data: "2030-01-02" },
+      { id: "2", catadorId: "c2", status: "aceita", data: "2030-01-01" },
+      { id: "3", catadorId: "c1", status: "concluida", data: "2030-01-01" },
+    ];
+    expect(listarColetasDoCatador(lista, "c1", "aceita").map((ag) => ag.id)).toEqual(["1"]);
+    expect(listarColetasDoCatador(lista, null, "aceita")).toEqual([]);
+  });
+});
+
+describe("aceitarColeta", () => {
+  it("marca como aceita e guarda quem aceitou, sem alterar o original", () => {
+    const aceita = aceitarColeta(pedido, catador);
+    expect(aceita).toMatchObject({
+      status: "aceita",
+      catadorId: "c1",
+      nomeCatador: "João Pereira",
+      cooperativa: "Cooperativa Recicla CG",
+    });
+    expect(pedido.status).toBe("agendada");
+  });
+
+  it("recusa coleta que já tem catador", () => {
+    const aceita = aceitarColeta(pedido, catador);
+    expect(() => aceitarColeta(aceita, { id: "c2", nome: "Ana" })).toThrow(/já foi aceita/);
+  });
+});
+
+describe("validarPeso", () => {
+  it("aceita número positivo", () => {
+    expect(validarPeso("17.5")).toBe("");
+  });
+
+  it("explica o problema quando o valor é inválido", () => {
+    expect(validarPeso("")).toBe("Informe o peso em quilos.");
+    expect(validarPeso(0)).toBe("O peso precisa ser maior que zero.");
+    expect(validarPeso("abc")).toBe("O peso precisa ser maior que zero.");
+    expect(validarPeso(6000)).toMatch(/máximo/);
+  });
+});
+
+describe("registrarPeso", () => {
+  it("conclui a coleta com o peso registrado", () => {
+    const concluida = registrarPeso(aceitarColeta(pedido, catador), "c1", "17");
+    expect(concluida).toMatchObject({ status: "concluida", pesoReal: 17 });
+  });
+
+  it("só o catador que aceitou pode registrar", () => {
+    const aceita = aceitarColeta(pedido, catador);
+    expect(() => registrarPeso(aceita, "c2", 10)).toThrow(/catador que aceitou/);
+    expect(() => registrarPeso(pedido, "c1", 10)).toThrow(/catador que aceitou/);
+  });
+
+  it("recusa peso inválido", () => {
+    expect(() => registrarPeso(aceitarColeta(pedido, catador), "c1", -3)).toThrow(/maior que zero/);
+  });
+});
+
+describe("listarColetasConcluidas", () => {
+  it("usa o peso registrado como quantidade e ignora as não concluídas", () => {
+    const lista = [
+      { id: "1", status: "concluida", quantidade: 20, pesoReal: 17 },
+      { id: "2", status: "aceita", quantidade: 30 },
+    ];
+    expect(listarColetasConcluidas(lista)).toEqual([
+      { id: "1", status: "concluida", quantidade: 17, pesoReal: 17 },
+    ]);
+  });
+
+  it("deixa o total reciclado igual à base quando nada foi concluído", () => {
+    expect(calcularTotalReciclado(listarColetasConcluidas([pedido]), materiaisExemplo)).toBe(278);
+  });
+});
+
+describe("paraPainelPublico", () => {
+  it("não expõe nome, endereço nem identificadores de pessoas", () => {
+    const publico = paraPainelPublico(registrarPeso(aceitarColeta(pedido, catador), "c1", 17));
+    expect(publico).toEqual({
+      id: "a1",
+      data: "2030-05-10",
+      material: "Plástico",
+      quantidade: 17,
+      pesoConfirmado: true,
+      bairro: "Amambaí",
+      status: "concluida",
+    });
+    const texto = JSON.stringify(publico);
+    expect(texto).not.toMatch(/Maria|Hortênsias|João|m1|c1/);
+  });
+
+  it("mostra a quantidade estimada enquanto a coleta não foi concluída", () => {
+    expect(paraPainelPublico(pedido)).toMatchObject({ quantidade: 18, pesoConfirmado: false });
+  });
+});
+
+describe("calcularParticipacao", () => {
+  it("ordena do maior para o menor e as porcentagens somam 100", () => {
+    const partes = calcularParticipacao([
+      { material: "Vidro", kg: 54 },
+      { material: "Papel e papelão", kg: 139 },
+      { material: "Plástico", kg: 96 },
+    ]);
+    expect(partes.map((p) => p.material)).toEqual(["Papel e papelão", "Plástico", "Vidro"]);
+    expect(partes.map((p) => p.participacao)).toEqual([48, 33, 19]);
+    expect(partes.reduce((s, p) => s + p.participacao, 0)).toBe(100);
+  });
+
+  it("devolve lista vazia quando não há volume", () => {
+    expect(calcularParticipacao([])).toEqual([]);
   });
 });

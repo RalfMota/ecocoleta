@@ -25,6 +25,23 @@ jobs:
       - run: npm run format
       - run: npm test
 
+  teste-ponta-a-ponta:
+    name: Teste de ponta a ponta (Playwright, celular e desktop)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Sobe o site estático
+        run: python3 -m http.server 8099 >/dev/null 2>&1 &
+      - run: npm run test:e2e
+        env:
+          BASE_URL: http://localhost:8099/
+
   teste-integracao-banco:
     name: Teste de integração / banco de dados (Postgres real)
     runs-on: ubuntu-latest
