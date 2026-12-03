@@ -45,7 +45,7 @@ colors:
 typography:
   display:
     fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
-    fontSize: "clamp(2.3rem, 7vw, 3.75rem)"
+    fontSize: "clamp(2.1rem, 7vw, 3.5rem)"
     fontWeight: 800
     lineHeight: 1.04
     letterSpacing: "-0.03em"
@@ -272,7 +272,7 @@ Segue a preferência do sistema (`prefers-color-scheme`), e o botão de sol e lu
 
 ### Hierarchy
 
-- **Display** (800, `clamp(2.3rem, 7vw, 3.75rem)`, 1.04, -0.03em): só o título do hero, máximo de 13 caracteres por linha.
+- **Display** (800, `clamp(2.1rem, 7vw, 3.5rem)`, 1.04, -0.03em): só o título do hero, até 15 caracteres por linha.
 - **Headline** (800, `clamp(1.9rem, 5vw, 2.6rem)`, 1.12): título de cada página.
 - **Title** (800, 1.45rem; seções da Início vão até 2rem): títulos de grupo ("Minhas coletas", "Pedidos abertos").
 - **Body** (400, 1.0625rem, 1.55): texto corrido; textos de apoio em até 40rem de largura.
@@ -314,6 +314,14 @@ Cantos suaves e consistentes: 12 px em campos, chips e mensagens; 16 px em cart�
 - **Claro:** branco com texto verde, só sobre o bloco verde do hero; hover menta.
 - **Carregando:** desabilitado com rótulo terminado em reticências ("Agendando…").
 
+### Grupos de opções (perfil e material)
+
+- **Estrutura:** `fieldset` com `legend` e `input type="radio"` nativos dentro dos rótulos. O input fica invisível cobrindo o rótulo inteiro: o clique, as setas e o Tab funcionam como num radio comum.
+- **Foco:** contorno verde de 3 px no rótulo enquanto o radio tem foco de teclado.
+- **Perfil:** segmento em pílula sobre `trilho`; a opção marcada vira pílula na cor de ação, com check e texto `acao-texto`.
+- **Material:** o chip marcado ganha fundo tingido, borda dupla na cor do material e check à direita. O erro de material aparece dentro do grupo, logo abaixo da legenda.
+- **Marcação nunca só por cor:** toda opção marcada leva o check.
+
 ### Chips (material)
 
 - **Style:** branco, borda `linha`, ícone na cor do material, 52 px de altura.
@@ -337,6 +345,14 @@ Cantos suaves e consistentes: 12 px em campos, chips e mensagens; 16 px em cart�
 - **Celular:** barra inferior branca, ícone de traço 1,8 px sobre rótulo; ativo em verde com pílula menta atrás do ícone.
 - **Desktop:** links em pílula; hover em `trilho`, ativo em menta, conta em verde sólido.
 
+### Caminhos do hero
+
+Dois caminhos com o mesmo peso no bloco verde: uma pergunta curta em branco translúcido sobre cada botão claro ("Separou reciclável em casa?" → **Agendar coleta**; "É catador ou cooperativa?" → **Entrar como catador**, ou **Ver coletas pedidas** para o catador conectado). Empilhados no celular, lado a lado a partir de 560 px. O verbo diz para onde o botão leva.
+
+### Exemplo de pedido (Início)
+
+Versão compacta do cartão de pedido (o cartão real usa a mesma ordem: bairro com pino em negrito, data curta "sex., 10/05 às 09:30" com relógio), rotulada "Exemplo de pedido, como o catador vê": selo do material e quilos à esquerda, bairro e horário com ícones à direita, sem botão. "Aceitar coleta" fica reservado à lista real do catador.
+
 ### Cartão de pedido (signature)
 
 Selo de material (ícone + nome em pílula tingida) e situação escrita na mesma linha; quilos em número grande seguido de "estimados" ou "registrados"; data, horário e bairro em texto de apoio; endereço completo só para o catador que aceitou; ação em pílula verde de largura total ou formulário de peso (rótulo em cima, campo e botão lado a lado). Ao aceitar ou concluir, a página rola até o cartão, coloca o foco nele e um anel `folha` some em 2 s.
@@ -352,6 +368,10 @@ Pílula com ponto e texto: Agendada (cinza), Aceita (azul), Concluída (menta e 
 ### Lixeira ilustrada
 
 SVG de corpo e tampa na cor do material, frisos brancos translúcidos e ícone do material. A tampa gira 22° ao passar o mouse, focar ou escolher o material.
+
+### Listas de etapas (Como funciona)
+
+Sem caixas: cada lista tem um título verde sobre um filete de 2 px na cor de ação, etapas numeradas em círculos menta e separadores de 1 px em `linha`. Superfícies elevadas ficam para o que se toca (materiais, cartões de pedido, formulários).
 
 ## Do's and Don'ts
 

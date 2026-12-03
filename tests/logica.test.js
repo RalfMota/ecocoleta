@@ -15,6 +15,7 @@ import {
   listarColetasConcluidas,
   paraPainelPublico,
   calcularParticipacao,
+  formatarDataCurta,
 } from "../js/logica.js";
 
 const materiaisExemplo = [
@@ -269,5 +270,16 @@ describe("calcularParticipacao", () => {
 
   it("devolve lista vazia quando não há volume", () => {
     expect(calcularParticipacao([])).toEqual([]);
+  });
+});
+
+describe("formatarDataCurta", () => {
+  it("mostra dia da semana, dia e mês no fuso local", () => {
+    expect(formatarDataCurta("2030-05-10")).toBe("sex., 10/05");
+    expect(formatarDataCurta("2026-12-05")).toBe("sáb., 05/12");
+  });
+
+  it("devolve texto vazio sem data", () => {
+    expect(formatarDataCurta("")).toBe("");
   });
 });

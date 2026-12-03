@@ -149,3 +149,13 @@ export function calcularParticipacao(volumePorMaterial) {
     });
   return partes.map(({ material, kg, participacao }) => ({ material, kg, participacao }));
 }
+
+// Data curta para o cartão de pedido: "sex., 10/05". Monta a data no fuso local
+// (new Date("AAAA-MM-DD") seria UTC e poderia cair no dia anterior).
+export function formatarDataCurta(iso) {
+  if (!iso) return "";
+  const [ano, mes, dia] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" }).format(
+    new Date(ano, mes - 1, dia)
+  );
+}

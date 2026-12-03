@@ -6,6 +6,7 @@ import {
   calcularMaterialPrincipal,
   calcularParticipacao,
   formatarData as formatarDataLogica,
+  formatarDataCurta,
   SITUACOES,
   normalizarAgendamento,
   listarPedidosAbertos,
@@ -105,6 +106,7 @@ const app = createApp({
       formAgenda: { data: "", horario: "", endereco: "", bairro: "", material: "", quantidade: null },
       mensagemAgenda: "",
       erroAgenda: "",
+      erroMaterial: "",
       enviandoAgenda: false,
       novoId: null,
 
@@ -179,6 +181,11 @@ const app = createApp({
 
     temaEscuro() {
       return this.tema === "escuro";
+    },
+
+    // No cadastro, lembra o material escolhido na página inicial.
+    materialNoCadastro() {
+      return !this.usuarioAtual && this.perfilForm === "morador" && !!this.formAgenda.material;
     },
 
     primeiroNome() {
@@ -259,6 +266,7 @@ const app = createApp({
       this.mensagemConta = "";
       this.mensagemAgenda = "";
       this.erroAgenda = "";
+      this.erroMaterial = "";
       this.mensagemColetas = "";
       this.erroColetas = "";
       this.novoId = null;
@@ -274,7 +282,18 @@ const app = createApp({
 
     comecarPor(nomeMaterial) {
       this.formAgenda.material = nomeMaterial;
-      this.irPara("agendamento");
+      this.agendarPeloInicio();
+    },
+
+    // Sem conta, quem quer agendar vai direto ao cadastro de morador; o
+    // material escolhido continua guardado e reaparece no agendamento.
+    agendarPeloInicio() {
+      if (!this.usuarioAtual) this.abrirCadastro("morador");
+      else this.irPara("agendamento");
+    },
+
+    dataCurta(iso) {
+      return formatarDataCurta(iso);
     },
 
     // Dica da barra de composição: posiciona sobre o centro do bloco ativo.
@@ -321,9 +340,28 @@ const app = createApp({
       return formatarDataLogica(iso);
     },
 
-    abrirCadastroCatador() {
-      this.perfilForm = "catador";
+    // O perfil marcado no cadastro depende de onde a pessoa veio: quem chega
+    // por um agendamento ou por um material é morador; a entrada do catador
+    // marca catador. A pessoa pode trocar no formulário.
+    abrirCadastro(perfil) {
+      this.perfilForm = perfil;
       this.irPara("conta");
+    },
+
+    abrirCadastroCatador() {
+      this.abrirCadastro("catador");
+    },
+
+    entrarComoCatador() {
+      if (this.ehCatador) this.irPara("coletas");
+      else this.abrirCadastro("catador");
+    },
+
+    focar(id) {
+      nextTick(() => {
+        const alvo = document.getElementById(id) || document.querySelector(id);
+        if (alvo) alvo.focus();
+      });
     },
 
     telaInicialDoPerfil() {
@@ -364,6 +402,7 @@ const app = createApp({
       if ((novaConta && !salvar(CHAVE_USUARIOS, usuarios)) || !salvar(CHAVE_SESSAO, usuario)) {
         this.erroConta = ERRO_SALVAR + " Seus dados continuam no formulário: tente de novo.";
         this.enviandoConta = false;
+        this.focar("erro-conta");
         return;
       }
 
@@ -388,9 +427,11 @@ const app = createApp({
     agendarColeta() {
       if (!this.formAgenda.material) {
         this.mensagemAgenda = "";
-        this.erroAgenda = "Escolha o tipo de material para continuar.";
+        this.erroMaterial = "Escolha o tipo de material para continuar.";
+        this.focar('input[name="material"]');
         return;
       }
+      this.erroMaterial = "";
 
       this.erroAgenda = "";
       this.mensagemAgenda = "";
@@ -407,6 +448,7 @@ const app = createApp({
         this.enviandoAgenda = false;
         if (!this.persistirAgendamentos([...this.agendamentos, novoAgendamento])) {
           this.erroAgenda = ERRO_SALVAR + " Seus dados continuam no formulário: tente de novo.";
+          this.focar("erro-agenda");
           return;
         }
 
@@ -440,7 +482,7 @@ const app = createApp({
       this.novoId = atualizado.id;
       this.mensagemColetas = `Coleta aceita. O endereço completo está em Aceitas por você.`;
       // O cartão muda de grupo: leva a pessoa até ele e já deixa o campo de peso pronto.
-      this.mostrarCartao(`peso-${atualizado.id}`);
+      this.mostrarCartao(`coleta-${atualizado.id}`);
     },
 
     registrar(ag) {

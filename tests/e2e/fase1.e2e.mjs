@@ -1,8 +1,11 @@
-// Teste de ponta a ponta da fase 1: fluxo do catador, falha ao salvar e painel sem dados pessoais.
+// Teste de ponta a ponta: perfil pela origem, teclado nos grupos de opções,
+// agendamento com falha ao salvar, aceite e conclusão pelo catador, painel sem
+// dados pessoais e acessibilidade (axe) nas telas principais.
 // Uso: sirva a raiz do projeto (ex.: python3 -m http.server 8099) e rode
-//   BASE_URL=http://localhost:8099/ node tests/e2e/fase1.e2e.mjs
+//   BASE_URL=http://localhost:8099/ npm run test:e2e
 // VUE_LOCAL=/caminho/vue.global.prod.js serve o Vue de um arquivo local quando não há acesso ao CDN.
 import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
 import assert from "node:assert/strict";
 
 const BASE_URL = process.env.BASE_URL || "http://localhost:8099/";
@@ -12,14 +15,29 @@ const LARGURAS = [
   { nome: "desktop", viewport: { width: 1366, height: 850 } },
 ];
 
+// Tira o foco de campos antes de navegar: no celular a barra inferior some
+// enquanto um campo de texto está em foco (teclado virtual aberto).
 async function navegar(page, rotulo) {
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.locator(".navegacao a", { hasText: rotulo }).click();
   await page.waitForTimeout(450);
 }
 
-async function entrar(page, { perfil, nome, email, extra }) {
-  await navegar(page, /Entrar/);
-  if (perfil === "catador") await page.getByRole("radio", { name: "Sou catador(a)" }).click();
+async function semViolacoes(page, tela) {
+  const resultado = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  const resumo = resultado.violations.map(
+    (v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].target.join(" ")}`
+  );
+  assert.deepEqual(resumo, [], `axe encontrou violações em ${tela}`);
+}
+
+const marcado = (page, nome) => page.getByRole("radio", { name: nome }).isChecked();
+const focadoValor = (page) => page.evaluate(() => document.activeElement && document.activeElement.value);
+const focadoId = (page) => page.evaluate(() => document.activeElement && document.activeElement.id);
+
+async function preencherConta(page, { nome, email, extra, perfil }) {
   await page.fill("#nome", nome);
   await page.fill("#email", email);
   if (extra) await page.fill(perfil === "catador" ? "#cooperativa" : "#bairro", extra);
@@ -28,8 +46,7 @@ async function entrar(page, { perfil, nome, email, extra }) {
 }
 
 async function sair(page) {
-  await page.locator(".nav-conta").click();
-  await page.waitForTimeout(450);
+  await navegar(page, /Maria|João/);
   await page.getByRole("button", { name: "Sair da conta" }).click();
   await page.waitForTimeout(450);
 }
@@ -46,25 +63,80 @@ async function cenario(browser, largura) {
   }
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
+  await semViolacoes(page, "Início");
 
-  // 1. Morador agenda; a primeira tentativa falha ao salvar.
-  await entrar(page, {
-    perfil: "morador",
-    nome: "Maria da Silva",
-    email: "maria@exemplo.com",
-    extra: "Amambaí",
-  });
+  // 0. Painel no estado inicial: só a demonstração, rotulada, sem histórico.
+  await navegar(page, /Painel/);
+  await page.waitForTimeout(600);
+  const painelInicial = await page.locator("main").innerText();
+  assert.match(painelInicial, /278\s*kg/);
+  assert.match(painelInicial, /dados de demonstração/);
+  assert.match(painelInicial, /Nenhuma coleta registrada/);
+
+  // 1. Entrada do catador marca catador, e a pessoa ainda pode trocar.
+  await navegar(page, /Início/);
+  await page.getByRole("button", { name: "Entrar como catador" }).click();
+  await page.waitForTimeout(450);
+  assert.equal(await marcado(page, "Sou catador(a)"), true, "entrada do catador marca catador");
+  await page.getByText("Sou morador(a)").click();
+  assert.equal(await marcado(page, "Sou morador(a)"), true, "rótulo clicável troca o perfil");
+  await page.getByText("Sou catador(a)").click();
+
+  // 2. Depois disso, a tela Agendar sem conta oferece entrar como morador...
+  await navegar(page, /Agendar/);
+  await page.getByRole("button", { name: "Entrar ou criar conta" }).click();
+  await page.waitForTimeout(450);
+  assert.equal(await marcado(page, "Sou morador(a)"), true, "vindo do agendamento, o perfil é morador");
+
+  // ...e o caminho pelo material Vidro na Início abre o cadastro de morador direto.
+  await page.getByText("Sou catador(a)").click();
+  await navegar(page, /Início/);
+  await page.locator(".material-botao", { hasText: "Vidro" }).click();
+  await page.waitForTimeout(450);
+  assert.equal(await marcado(page, "Sou morador(a)"), true, "vindo do material, o perfil é morador");
+  assert.match(await page.locator("#material-escolhido").innerText(), /Material selecionado: Vidro/);
+  await semViolacoes(page, "cadastro");
+
+  // 3. Teclado no grupo de perfil: setas mudam foco e seleção; Tab sai do grupo.
+  await page.getByRole("radio", { name: "Sou morador(a)" }).focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await marcado(page, "Sou catador(a)"), true, "seta direita seleciona catador");
+  assert.equal(await focadoValor(page), "catador");
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await marcado(page, "Sou morador(a)"), true, "seta esquerda volta para morador");
+  await page.keyboard.press("Tab");
+  assert.equal(await focadoId(page), "nome", "Tab segue para o próximo campo");
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(await focadoValor(page), "morador", "Shift+Tab volta para a opção marcada");
+  const foco = await page.evaluate(
+    () => getComputedStyle(document.activeElement.closest("label")).outlineStyle
+  );
+  assert.equal(foco, "solid", "o foco aparece no rótulo");
+
+  // 4. Continuar como morador abre o agendamento com Vidro marcado.
+  await preencherConta(page, { nome: "Maria da Silva", email: "maria@exemplo.com", extra: "Amambaí" });
+  assert.equal(await marcado(page, "Vidro"), true, "material escolhido na página inicial continua marcado");
   assert.equal(
     await page.inputValue("#bairro-coleta"),
     "Amambaí",
     "bairro do cadastro preenche o agendamento"
   );
-  await page.getByRole("radio", { name: "Plástico" }).click();
+  await semViolacoes(page, "agendamento");
+
+  // Teclado no grupo de material.
+  await page.getByRole("radio", { name: "Vidro" }).focus();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await marcado(page, "Metal"), true, "seta direita seleciona o próximo material");
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await marcado(page, "Vidro"), true);
+  await page.keyboard.press("Tab");
+  assert.equal(await focadoId(page), "quantidade", "Tab sai do grupo para o próximo campo");
+
+  // 5. Primeira tentativa falha ao salvar: dados ficam, foco vai para o erro.
+  await page.fill("#quantidade", "18");
   await page.fill("#data", "2030-05-10");
   await page.fill("#horario", "09:30");
   await page.fill("#endereco", "Rua das Hortênsias, 120");
-  await page.fill("#quantidade", "18");
-
   await page.evaluate(() => {
     window.__setItemOriginal = Storage.prototype.setItem;
     Storage.prototype.setItem = () => {
@@ -74,10 +146,15 @@ async function cenario(browser, largura) {
   const botaoAgendar = page.locator("form button[type=submit]");
   await botaoAgendar.click();
   await page.waitForTimeout(700);
-  assert.match(await page.locator(".erro[role=alert]").innerText(), /Não foi possível salvar/);
+  assert.match(await page.locator("#erro-agenda").innerText(), /Não foi possível salvar/);
+  assert.equal(await focadoId(page), "erro-agenda", "o foco vai para a mensagem de erro");
   assert.equal((await botaoAgendar.innerText()).trim(), "Agendar coleta", "botão volta ao rótulo normal");
   assert.equal(await botaoAgendar.isDisabled(), false, "botão volta a ficar disponível");
-  assert.equal(await page.inputValue("#endereco"), "Rua das Hortênsias, 120", "dados preservados");
+  assert.equal(await marcado(page, "Vidro"), true, "material preservado");
+  assert.equal(await page.inputValue("#data"), "2030-05-10", "data preservada");
+  assert.equal(await page.inputValue("#horario"), "09:30", "horário preservado");
+  assert.equal(await page.inputValue("#endereco"), "Rua das Hortênsias, 120", "endereço preservado");
+  assert.equal(await page.inputValue("#quantidade"), "18", "estimativa preservada");
 
   await page.evaluate(() => {
     Storage.prototype.setItem = window.__setItemOriginal;
@@ -88,8 +165,11 @@ async function cenario(browser, largura) {
   assert.match(await page.locator(".meus-agendamentos li").first().innerText(), /Agendada/);
   await sair(page);
 
-  // 2. Catador vê o pedido sem endereço, aceita e registra o peso.
-  await entrar(page, {
+  // 6. Catador vê material, peso, bairro e horário (sem endereço), aceita e registra 17 kg.
+  await navegar(page, /Início/);
+  await page.getByRole("button", { name: "Entrar como catador" }).click();
+  await page.waitForTimeout(450);
+  await preencherConta(page, {
     perfil: "catador",
     nome: "João Pereira",
     email: "joao@exemplo.com",
@@ -97,41 +177,45 @@ async function cenario(browser, largura) {
   });
   assert.equal((await page.locator("h1").innerText()).trim(), "Coletas pedidas");
   assert.match(await page.locator(".lede").innerText(), /Cooperativa Recicla CG/);
-  const aberto = page.locator("#titulo-abertos + .lista-coletas li").first();
+  const aberto = page.locator("#titulo-abertos + .lista-coletas > li").first();
   const textoAberto = await aberto.innerText();
-  assert.match(textoAberto, /Amambaí/);
+  for (const trecho of [/Vidro/, /18 kg/, /Amambaí/, /09:30/]) assert.match(textoAberto, trecho);
   assert.doesNotMatch(textoAberto, /Hortênsias|Maria/, "pedido aberto não mostra endereço nem nome");
+  await semViolacoes(page, "lista do catador");
 
   await aberto.getByRole("button", { name: "Aceitar coleta" }).click();
-  await page.waitForTimeout(400);
-  const aceita = page.locator("#titulo-aceitas + .lista-coletas li").first();
+  await page.waitForTimeout(500);
+  const aceita = page.locator("#titulo-aceitas + .lista-coletas > li").first();
   assert.match(await aceita.innerText(), /Rua das Hortênsias, 120/);
 
   await aceita.getByRole("button", { name: "Registrar peso" }).click();
   await page.waitForTimeout(300);
   assert.match(await aceita.locator(".campo-erro").innerText(), /Informe o peso/);
   assert.equal(await aceita.locator("input").getAttribute("aria-invalid"), "true");
-
   await aceita.locator("input").fill("17");
   await aceita.getByRole("button", { name: "Registrar peso" }).click();
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(500);
   assert.match(await page.locator(".retorno-acao").innerText(), /Peso registrado: 17 kg/);
   assert.match(await page.locator("#titulo-concluidas + .lista-coletas").innerText(), /Concluída/);
   await sair(page);
 
-  // 3. Morador vê a situação mudar.
-  await entrar(page, { perfil: "morador", nome: "Maria da Silva", email: "maria@exemplo.com" });
+  // 7. O botão geral Entrar oferece os dois perfis; o morador vê a conclusão.
+  await navegar(page, /Entrar/);
+  assert.equal(await page.getByRole("radio", { name: "Sou catador(a)" }).count(), 1);
+  await preencherConta(page, { nome: "Maria da Silva", email: "maria@exemplo.com" });
   const minha = await page.locator(".meus-agendamentos li").first().innerText();
   assert.match(minha, /Concluída/);
   assert.match(minha, /17 kg/);
 
-  // 4. Painel público: só totais, bairro e material.
+  // 8. Painel público atualizado, sem nome nem endereço.
   await navegar(page, /Painel/);
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(800);
   const painel = await page.locator("main").innerText();
   assert.doesNotMatch(painel, /Maria|Hortênsias|João/, "painel não mostra nome nem endereço");
   assert.match(painel, /295\s*kg/, "total = 278 kg de demonstração + 17 kg registrados");
+  assert.match(painel, /dados de demonstração/);
   assert.match(await page.locator(".tabela").innerText(), /Amambaí[\s\S]*Concluída/);
+  await semViolacoes(page, "painel");
 
   assert.deepEqual(
     errosPagina.filter((m) => m !== "cheio"),
@@ -145,7 +229,7 @@ const browser = await chromium.launch();
 try {
   for (const largura of LARGURAS) {
     await cenario(browser, largura);
-    console.log(`ok - fase 1 (${largura.nome})`);
+    console.log(`ok - fluxos principais e acessibilidade (${largura.nome})`);
   }
 } finally {
   await browser.close();

@@ -42,6 +42,8 @@ export default [
         window: "readonly",
         Storage: "readonly",
         DOMException: "readonly",
+        document: "readonly",
+        getComputedStyle: "readonly",
       },
     },
   },
