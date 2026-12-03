@@ -144,6 +144,27 @@ const app = createApp({
       temporizadorDesfazer: null,
       situacoes: SITUACOES,
       parteAtiva: null,
+
+      // Simulação de "Como funciona": só na tela, independente das contas,
+      // das coletas salvas e do painel. null = ainda não iniciada.
+      etapaSimulacao: null,
+      etapasSimulacao: [
+        {
+          situacao: "agendada",
+          rotulo: "Agendada",
+          texto: "A moradora criou o pedido com material, quantidade estimada, dia e horário.",
+        },
+        {
+          situacao: "aceita",
+          rotulo: "Aceita",
+          texto: "Um catador aceitou o pedido e passou a ver o endereço completo.",
+        },
+        {
+          situacao: "concluida",
+          rotulo: "Concluída",
+          texto: "Na coleta, o catador pesou o material e registrou 17 kg.",
+        },
+      ],
       dicaX: 0,
 
       // Dados de demonstração que compõem o total do painel (rotulados na interface).
@@ -278,6 +299,15 @@ const app = createApp({
       return calcularParticipacao(this.volumeExibido);
     },
 
+    etapaAtual() {
+      return this.etapaSimulacao === null ? null : this.etapasSimulacao[this.etapaSimulacao];
+    },
+
+    rotuloSimulacao() {
+      if (this.etapaSimulacao === null) return "Ver simulação";
+      return this.etapaSimulacao < this.etapasSimulacao.length - 1 ? "Próxima etapa" : "Recomeçar";
+    },
+
     dicaParte() {
       return this.composicao.find((p) => p.material === this.parteAtiva) || null;
     },
@@ -335,6 +365,16 @@ const app = createApp({
     agendarPeloInicio() {
       if (!this.usuarioAtual) this.abrirCadastro("morador");
       else this.irPara("agendamento");
+    },
+
+    // Um só botão conduz a simulação (o foco do teclado não se perde):
+    // Ver simulação -> Próxima etapa -> Próxima etapa -> Recomeçar.
+    acaoSimulacao() {
+      if (this.etapaSimulacao === null || this.etapaSimulacao >= this.etapasSimulacao.length - 1) {
+        this.etapaSimulacao = 0;
+      } else {
+        this.etapaSimulacao += 1;
+      }
     },
 
     dataCurta(iso) {

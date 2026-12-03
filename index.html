@@ -194,39 +194,32 @@
                         </button>
                       </div>
                     </div>
+                    <p class="hero-prototipo">
+                      Protótipo acadêmico (UFMS Digital): contas e coletas ficam só neste navegador.
+                    </p>
                   </div>
 
-                  <figure class="hero-exemplo">
-                    <figcaption>Exemplo de pedido, como o catador vê</figcaption>
-                    <div class="exemplo" :style="estiloMaterial('Plástico')">
-                      <div class="exemplo-principal">
-                        <span class="material-selo">
-                          <svg
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                            v-html="iconeMaterial('Plástico')"
-                          ></svg>
-                          Plástico
-                        </span>
-                        <p class="exemplo-peso">18 kg <span>estimados</span></p>
-                      </div>
-                      <ul class="exemplo-meta">
-                        <li>
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21Z"></path>
-                            <circle cx="12" cy="9.5" r="2.5"></circle>
-                          </svg>
-                          Amambaí
-                        </li>
-                        <li>
-                          <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="8.5"></circle>
-                            <path d="M12 7.5V12l3 2"></path>
-                          </svg>
-                          Sábado, 09:30
-                        </li>
-                      </ul>
-                    </div>
+                  <figure class="hero-foto">
+                    <img
+                      src="assets/images/eco-separacao-768.webp"
+                      srcset="
+                        assets/images/eco-separacao-480.webp   480w,
+                        assets/images/eco-separacao-768.webp   768w,
+                        assets/images/eco-separacao-1200.webp 1200w
+                      "
+                      sizes="(min-width: 1120px) 456px, (min-width: 900px) 40vw, calc(100vw - 2rem)"
+                      width="1200"
+                      height="800"
+                      alt="Mãos separando materiais recicláveis em caixas."
+                      fetchpriority="high"
+                      decoding="async"
+                    />
+                    <figcaption>
+                      Foto ilustrativa:
+                      <a href="https://www.pexels.com/" rel="noopener" target="_blank"
+                        >cottonbro studio, via Pexels</a
+                      >
+                    </figcaption>
                   </figure>
                 </div>
               </section>
@@ -267,6 +260,75 @@
 
               <section class="secao wrap" aria-labelledby="titulo-funciona">
                 <h2 id="titulo-funciona">Como funciona</h2>
+
+                <div class="simulacao">
+                  <div class="simulacao-texto">
+                    <h3>Exemplo de coleta</h3>
+                    <p class="simulacao-apoio">
+                      Acompanhe um pedido do agendamento ao peso registrado. É só um exemplo: nada é salvo nem
+                      entra no painel.
+                    </p>
+                    <ol class="simulacao-trilha" aria-label="Etapas da coleta">
+                      <li
+                        v-for="(etapa, i) in etapasSimulacao"
+                        :key="etapa.situacao"
+                        :class="{ feita: etapaSimulacao !== null && i <= etapaSimulacao }"
+                        :aria-current="i === etapaSimulacao ? 'step' : null"
+                      >
+                        {{ etapa.rotulo }}
+                      </li>
+                    </ol>
+                    <div class="simulacao-status" aria-live="polite">
+                      <p v-if="etapaAtual">
+                        <strong>Etapa {{ etapaSimulacao + 1 }} de 3: {{ etapaAtual.rotulo }}.</strong>
+                        {{ etapaAtual.texto }}
+                      </p>
+                      <p v-else>Avance etapa por etapa para ver quem faz cada ação.</p>
+                    </div>
+                    <button type="button" class="btn btn-primario" @click="acaoSimulacao">
+                      {{ rotuloSimulacao }}
+                    </button>
+                  </div>
+
+                  <article class="cartao-coleta simulacao-cartao" :style="estiloMaterial('Plástico')">
+                    <div class="coleta-topo">
+                      <span class="material-selo">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" v-html="iconeMaterial('Plástico')"></svg>
+                        Plástico
+                      </span>
+                      <transition name="etapa" mode="out-in">
+                        <span
+                          v-if="etapaAtual"
+                          :key="etapaAtual.situacao"
+                          class="situacao"
+                          :data-situacao="etapaAtual.situacao"
+                          >{{ etapaAtual.rotulo }}</span
+                        >
+                      </transition>
+                    </div>
+                    <transition name="etapa" mode="out-in">
+                      <p class="coleta-peso-grande" :key="etapaSimulacao === 2 ? 'registrado' : 'estimado'">
+                        <template v-if="etapaSimulacao === 2">17 kg <span>registrados</span></template>
+                        <template v-else>18 kg <span>estimados</span></template>
+                      </p>
+                    </transition>
+                    <ul class="coleta-meta">
+                      <li class="coleta-bairro-forte">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21Z"></path>
+                          <circle cx="12" cy="9.5" r="2.5"></circle></svg
+                        >Amambaí
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="12" cy="12" r="8.5"></circle>
+                          <path d="M12 7.5V12l3 2"></path></svg
+                        >Sábado às 09h30
+                      </li>
+                    </ul>
+                  </article>
+                </div>
+
                 <div class="funciona">
                   <div class="funciona-coluna">
                     <h3>Para quem separa</h3>
